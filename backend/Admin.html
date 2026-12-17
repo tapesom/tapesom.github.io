@@ -285,7 +285,7 @@ async function openEv(id){
       <dt>Telão/LED</dt><dd>${b.painel==='sim'?'Sim':b.painel==='nao'?'Não':'Não sabe'}${b.midiaLink?' · arquivos por link':''}${b.pendrive?' · pendrive':''}</dd>
       ${b.remix==='sim'?'<dt>Remix</dt><dd class="warn">Pediu orçamento de remix</dd>':''}
       ${b.restricoes?`<dt>Restrições</dt><dd>${esc(b.restricoes)}</dd>`:''}</dl>
-      <h3>Momentos (${moms.length})</h3><ul class="tl">${moms.map((m,i)=>`<li><div class="m">${i+1}. ${esc(m.nome)}</div>${esc(m.musica||'(sem música)')}${okUrl(m.link)?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">link</a>`:''}${m.audio&&/^[\w-]{10,}$/.test(m.audio.id||'')?` · <a href="https://drive.google.com/file/d/${m.audio.id}/view" target="_blank" rel="noopener">🎵 arquivo do cliente</a>`:''}</li>`).join('')||'<li>—</li>'}</ul>
+      <h3>Momentos (${moms.length})</h3><ul class="tl">${moms.map((m,i)=>`<li><div class="m">${i+1}. ${esc(m.nome)}</div>${esc(m.musica||'(sem música)')}${okUrl(m.link)?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">link</a>`:''}${(m.ini||m.fim)?` · <b style="color:#ffd166">⏱ ${esc(m.ini||'início')}–${esc(m.fim||'fim')}</b>`:''}${m.audio&&/^[\w-]{10,}$/.test(m.audio.id||'')?` · <a href="https://drive.google.com/file/d/${m.audio.id}/view" target="_blank" rel="noopener">🎵 arquivo do cliente</a>`:''}</li>`).join('')||'<li>—</li>'}</ul>
       ${b.obs?`<h3>Observações do cliente</h3><p class="pre">${esc(b.obs)}</p>`:''}`:'<div class="empty">O cliente ainda não preencheu o briefing.</div>'}
     </div>
     <div class="card"><h2>Histórico</h2><ul class="tl">${hist.slice().reverse().map(h=>`<li>${esc(h)}</li>`).join('')||'<li>—</li>'}</ul></div>

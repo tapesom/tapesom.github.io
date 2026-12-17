@@ -72,6 +72,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--violet);border-c
 .icon-btn:hover{color:#fff}
 .moment .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media (max-width:520px){.moment .g2{grid-template-columns:1fr}}
+.moment .tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.moment .tr label{font-size:12px;color:var(--mut,#9a9ab0);display:block;margin-bottom:3px}
+.chip.time{background:#2a2410;color:#ffd166;border:1px solid #5a4a1a}
 .steps{display:flex;gap:4px;margin:12px 0 4px}
 .steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--grad)}
@@ -418,6 +421,10 @@ function renderMoments(){
         <div>${linkInput('data-f="link" aria-label="Link"',m.link)}</div>
       </div>
       ${audioRow(m)}
+      <div class="tr">
+        <div><label>Começar em (opcional)</label><input type="text" inputmode="decimal" data-f="ini" data-t="1" value="${esc(m.ini||"")}" placeholder="ex.: 1:15" aria-label="Começar em"></div>
+        <div><label>Terminar em (opcional)</label><input type="text" inputmode="decimal" data-f="fim" data-t="1" value="${esc(m.fim||"")}" placeholder="ex.: 2:40" aria-label="Terminar em"></div>
+      </div>
       <input type="text" data-f="obs" value="${esc(m.obs)}" placeholder="Observação (opcional): ex. começar no refrão" style="margin-top:8px">
     </div>`).join("") || `<p class="sub">Nenhum momento. Adicione abaixo.</p>`;
   box.querySelectorAll(".moment").forEach(el=>{
@@ -427,6 +434,7 @@ function renderMoments(){
       if(inp.dataset.f==="link") inp.nextElementSibling.textContent = linkHint(inp.value);
       inp.classList.remove("invalid");
     }));
+    el.querySelectorAll("[data-t]").forEach(inp=>inp.addEventListener("blur",()=>{ const v=normT(inp.value); inp.value=v; S.momentos[i][inp.dataset.f]=v; save(); }));
     const fi=el.querySelector('input[type=file]'); if(fi) fi.onchange=()=>{ if(fi.files[0]) uploadAudio(S.momentos[i], fi.files[0]); };
     const ra=el.querySelector('[data-a=rmaudio]'); if(ra) ra.onclick=()=>{ if(confirm("Tirar esta música do briefing?")){ delete S.momentos[i].audio; save(); renderMoments(); } };
     el.querySelector('[data-a=del]').onclick=()=>{ if(S.momentos[i].musica && !confirm("Remover este momento?")) return; S.momentos.splice(i,1); save(); renderMoments(); };
@@ -434,6 +442,21 @@ function renderMoments(){
   });
   $("#addMom").onclick=()=>{ S.momentos.push({nome:"",musica:"",link:"",obs:""}); save(); renderMoments();
     const all=box.querySelectorAll(".moment"); all[all.length-1].querySelector("input").focus(); };
+}
+/* ---------- Trecho da música (mm:ss) ---------- */
+function normT(v){
+  v=String(v||"").trim().replace(/[.,h']/g,":").replace(/\s+/g,"").replace(/[^0-9:]/g,"");
+  if(!v) return "";
+  let p=v.split(":").filter(x=>x!=="");
+  if(p.length===1){ const d=p[0]; if(d.length<=2) return "0:"+d.padStart(2,"0"); p=[d.slice(0,-2),d.slice(-2)]; }
+  if(p.length===2) return (+p[0])+":"+p[1].padStart(2,"0").slice(0,2);
+  if(p.length>=3) return (+p[0])+":"+p[1].padStart(2,"0")+":"+p[2].padStart(2,"0").slice(0,2);
+  return v;
+}
+function secs(v){ if(!v) return null; const p=String(v).split(":").map(Number); if(p.some(isNaN)) return null; return p.reduce((a,b)=>a*60+b,0); }
+function trecho(m){
+  if(!m.ini && !m.fim) return "";
+  return m.ini&&m.fim ? `Tocar de ${m.ini} até ${m.fim}` : m.ini ? `Começar em ${m.ini}` : `Parar em ${m.fim}`;
 }
 /* ---------- Envio de música do celular ---------- */
 const UPLOADING = new Set();
@@ -507,6 +530,8 @@ function validate(i, quiet){
   if(i===1){
     S.momentos.forEach((m,j)=>{
       const nm = m.nome||("Momento "+(j+1));
+      const a=secs(normT(m.ini)), b=secs(normT(m.fim));
+      if(a!==null && b!==null && b<=a) errs.push(`"${nm}": o fim do trecho (${m.fim}) precisa ser depois do começo (${m.ini}).`);
       if(UPLOADING.has(m)) errs.push(`"${nm}": espere a música terminar de enviar.`);
       if(m.musica && !m.link && !m.audio) errs.push(`"${nm}": falta o link da música (ou envie o arquivo do celular).`);
       if((m.link||m.audio) && !m.musica) errs.push(`"${nm}": falta o nome da música.`);
@@ -642,6 +667,10 @@ function linkTag(u){
   const lbl = cls==="sp"?"▶ Spotify":(cls==="yt"?"▶ YouTube":"▶ Abrir link");
   return `<a class="lnk ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${lbl}</a>`;
 }
+function ytAt(u,ini){
+  const t=secs(ini); if(!t||!okUrl(u)||!/youtu/i.test(u)) return "";
+  try{ const x=new URL(u); x.searchParams.set("t",t+"s"); return ` <a class="lnk yt" href="${esc(x.href)}" target="_blank" rel="noopener noreferrer">▶ Abrir já em ${esc(ini)}</a>`; }catch(e){ return ""; }
+}
 function audioTag(a){
   if(!a||!a.id||!/^[\w-]{10,}$/.test(a.id)) return "";
   return ` <a class="lnk" style="color:#ffd166" href="https://drive.google.com/file/d/${a.id}/view" target="_blank" rel="noopener noreferrer">🎵 Ouvir arquivo do cliente</a>
@@ -680,7 +709,7 @@ async function renderDJ(code){
     <ul class="tl" id="tl">${(d.momentos||[]).map((m,i)=>`
       <li class="${done[i]?"done":""}"><input type="checkbox" class="ck" data-i="${i}" ${done[i]?"checked":""} aria-label="Tocada">
       <div><div class="m">${i+1}. ${esc(m.nome)}</div><div class="song">${esc(m.musica||"(sem música definida)")}</div>
-      ${m.link||(m.musica&&!m.audio)?linkTag(m.link):""}${audioTag(m.audio)}${m.obs?`<div class="ob">Obs.: ${esc(m.obs)}</div>`:""}</div></li>`).join("")||'<li class="sub">Nenhum momento informado.</li>'}</ul>
+      ${m.link||(m.musica&&!m.audio)?linkTag(m.link):""}${audioTag(m.audio)}${trecho(m)?`<div style="margin-top:6px"><span class="chip time">⏱ ${esc(trecho(m))}</span>${ytAt(m.link,m.ini)}</div>`:""}${m.obs?`<div class="ob">Obs.: ${esc(m.obs)}</div>`:""}</div></li>`).join("")||'<li class="sub">Nenhum momento informado.</li>'}</ul>
   </div>
   <div class="card"><h2>Recepção e jantar</h2>
     ${d.recep==="dj"?'<p><span class="chip">DJ escolhe a playlist</span></p>':d.recep==="propria"?`<p>Playlist do cliente (${esc(d.recepPlat||"link")}):</p>${linkTag(d.recepLink)}`:'<p class="sub">Não informado.</p>'}
