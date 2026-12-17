@@ -535,9 +535,9 @@ async function decode(s){
 function baseUrl(){ return location.href.split("#")[0]; }
 async function briefingLink(){ return baseUrl()+"#b="+await encode(compact()); }
 
-async function sendWhatsApp(){
+async function sendWhatsApp(protocolo){
   const link = await briefingLink();
-  const msg = `Olá, Tape Som! Segue o briefing do evento:\n\n`+
+  const msg = `Olá, Tape Som! ${protocolo?`Acabei de enviar o briefing pelo app (protocolo ${protocolo}).`:"Segue o briefing do evento:"}\n\n`+
     `*${TIPOS[S.tipo].label}: ${S.nome}*\n📅 ${fmtDate(S.data)}  📍 ${S.local}\n👤 ${S.contato} · ${S.telefone}\n\n`+
     `Briefing completo para o DJ:\n${link}`;
   const url = (TAPE.whatsapp?`https://wa.me/${TAPE.whatsapp}`:`https://wa.me/`)+`?text=`+encodeURIComponent(msg);
@@ -552,7 +552,10 @@ function renderSent(j){
     <div class="card"><h2>Protocolo ${esc(j.id)}</h2>
     <p class="sub">Precisa mudar algo? Abra este mesmo link neste aparelho, toque em "Continuar preenchimento", ajuste e envie de novo. A versão anterior é substituída.</p>
     <div class="notice blue">Fotos e vídeos para o telão: mande pelo WhatsApp ou link do Google Drive, de preferência em 16:9 na horizontal.</div>
-    <button class="btn sec block" id="backHome">Voltar ao início</button></div>`;
+    <button class="btn wa block" id="waAviso">${ICO.wa.replace('<svg','<svg width="20" height="20"')} Avisar a Tape Som no WhatsApp</button>
+    <p class="sub" style="text-align:center;margin-top:6px">Opcional: abre o WhatsApp com o resumo pronto, é só tocar em enviar.</p>
+    <button class="btn sec block" id="backHome" style="margin-top:10px">Voltar ao início</button></div>`;
+  $("#waAviso").onclick=()=>sendWhatsApp(j.id);
   $("#backHome").onclick=()=>renderHome();
 }
 function bindFinal(){
