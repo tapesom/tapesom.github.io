@@ -25,6 +25,7 @@ const TIPOS = {casamento:'Casamento',debutante:'15 anos / Debutante',formatura:'
 /* ===================== SETUP ===================== */
 function setup(){
   const ss = ss_();
+  if(/sem título|Untitled/i.test(ss.getName())) ss.rename('Tape Som - Briefings e Eventos');
   ensureSheet_(ss, SHEET_EVENTOS, COLS);
   ensureSheet_(ss, SHEET_DJS, DJ_COLS);
   const cfg = ensureSheet_(ss, SHEET_CONFIG, ['chave','valor','explicação']);
