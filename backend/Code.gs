@@ -1,12 +1,16 @@
 /**
  * TAPE SOM · Servidor do Briefing + Painel administrativo
- * Google Apps Script ligado a uma Planilha Google.
+ * Google Apps Script (projeto independente) que usa a Planilha Google SPREADSHEET_ID.
  *
  * Duas implantações (Implantar > Nova implantação > App da Web):
  *  1) "Receber briefings": Executar como EU · Acesso: Qualquer pessoa  -> URL vai no app do cliente (ENDPOINT)
  *  2) "Painel admin":      Executar como USUÁRIO QUE ACESSA · Acesso: Qualquer pessoa com Conta do Google
  *     Só entra quem tiver a planilha compartilhada como Editor.
  */
+
+// ID da planilha (está no link dela: /spreadsheets/d/ESTE_ID/edit)
+const SPREADSHEET_ID = '1cGmAVdiCZt1hX36LI22YgKPiM3wqc7dBvccLZge_sRk';
+function ss_(){ return SpreadsheetApp.openById(SPREADSHEET_ID); }
 
 const SHEET_EVENTOS = 'Eventos';
 const SHEET_DJS = 'DJs';
@@ -20,7 +24,7 @@ const TIPOS = {casamento:'Casamento',debutante:'15 anos / Debutante',formatura:'
 
 /* ===================== SETUP ===================== */
 function setup(){
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   ensureSheet_(ss, SHEET_EVENTOS, COLS);
   ensureSheet_(ss, SHEET_DJS, DJ_COLS);
   const cfg = ensureSheet_(ss, SHEET_CONFIG, ['chave','valor','explicação']);
@@ -45,12 +49,12 @@ function ensureSheet_(ss, name, header){
   return sh;
 }
 function cfg_(){
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_CONFIG); const o={};
+  const sh = ss_().getSheetByName(SHEET_CONFIG); const o={};
   if(sh) sh.getDataRange().getValues().slice(1).forEach(r=>{ if(r[0]) o[String(r[0]).trim()] = String(r[1]||'').trim(); });
   return o;
 }
 function setCfg_(key,val){
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_CONFIG);
+  const sh = ss_().getSheetByName(SHEET_CONFIG);
   const vals = sh.getDataRange().getValues();
   for(let i=1;i<vals.length;i++) if(vals[i][0]===key){ sh.getRange(i+1,2).setValue(val); return; }
   sh.appendRow([key,val,'']);
@@ -90,7 +94,7 @@ function submit_(b, id, token){
   if(!clean_(b.nome) || !clean_(b.data)) throw new Error('faltam nome ou data');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try{
-    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_EVENTOS);
+    const sh = ss_().getSheetByName(SHEET_EVENTOS);
     const now = new Date().toISOString();
     const fields = {
       tipo:clean_(b.tipo,30), nome:clean_(b.nome,120), data:clean_(b.data,10), hCer:clean_(b.hCer,5), hRec:clean_(b.hRec,5), hFim:clean_(b.hFim,5),
@@ -164,7 +168,7 @@ function isAdmin_(){
   const email = Session.getActiveUser().getEmail();
   if(!email) return false;
   // Só passa quem consegue ler a planilha (dono ou quem ela foi compartilhada).
-  try{ SpreadsheetApp.getActive().getSheetByName(SHEET_CONFIG).getRange(1,1).getValue(); return true; }catch(e){ return false; }
+  try{ ss_().getSheetByName(SHEET_CONFIG).getRange(1,1).getValue(); return true; }catch(e){ return false; }
 }
 function guard_(){ if(!isAdmin_()) throw new Error('Acesso negado'); }
 
@@ -175,14 +179,14 @@ function adminBootstrap(){
     config:{telegram: !!(c.TELEGRAM_TOKEN), telegramChat: !!c.TELEGRAM_CHAT_ID, email: c.EMAIL_AVISO||'', callmebot: !!(c.CALLMEBOT_KEY), site: c.SITE_URL||''}};
 }
 function listEventos_(){
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_EVENTOS);
+  const sh = ss_().getSheetByName(SHEET_EVENTOS);
   if(sh.getLastRow()<2) return [];
   return sh.getRange(2,1,sh.getLastRow()-1,COLS.length).getDisplayValues().map(r=>{
     const o={}; COLS.forEach((c,i)=>{ if(c!=='token') o[c]=r[i]; }); return o;
   }).filter(o=>o.id);
 }
 function listDjs_(){
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_DJS);
+  const sh = ss_().getSheetByName(SHEET_DJS);
   if(sh.getLastRow()<2) return [];
   return sh.getRange(2,1,sh.getLastRow()-1,DJ_COLS.length).getDisplayValues().map(r=>{
     const o={}; DJ_COLS.forEach((c,i)=>o[c]=r[i]); o.ativo = o.ativo!=='FALSE' && o.ativo!=='não'; return o;
@@ -194,7 +198,7 @@ function adminUpdateEvento(id, patch){
   guard_();
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try{
-    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_EVENTOS);
+    const sh = ss_().getSheetByName(SHEET_EVENTOS);
     const r = findRow_(sh, id); if(!r) throw new Error('Evento não encontrado');
     const row = sh.getRange(r,1,1,COLS.length).getValues()[0];
     const who = Session.getActiveUser().getEmail().split('@')[0];
@@ -224,7 +228,7 @@ function adminUpdateEvento(id, patch){
 function adminCreateEvento(f){
   guard_();
   if(!f || !clean_(f.nome) || !clean_(f.data)) throw new Error('Informe nome e data');
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_EVENTOS);
+  const sh = ss_().getSheetByName(SHEET_EVENTOS);
   const row = COLS.map(c=>'');
   const now = new Date().toISOString();
   ['tipo','nome','data','hCer','hRec','hFim','local','contato','telefone','convidados','obsInternas'].forEach(k=>row[COLS.indexOf(k)] = clean_(f[k], k==='obsInternas'?3000:300));
@@ -241,7 +245,7 @@ function adminCreateEvento(f){
 /** Link para o cliente preencher/atualizar o briefing de um evento criado no painel. */
 function adminClientLink(id){
   guard_();
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_EVENTOS);
+  const sh = ss_().getSheetByName(SHEET_EVENTOS);
   const r = findRow_(sh, id); if(!r) throw new Error('Evento não encontrado');
   const token = sh.getRange(r, COLS.indexOf('token')+1).getValue();
   return (cfg_().SITE_URL || 'https://tapesom.github.io/') + '#e=' + id + '.' + token;
@@ -250,7 +254,7 @@ function adminClientLink(id){
 function adminSaveDj(dj){
   guard_();
   if(!dj || !clean_(dj.nome)) throw new Error('Informe o nome do DJ');
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_DJS);
+  const sh = ss_().getSheetByName(SHEET_DJS);
   const tel = clean_(dj.telefone,30).replace(/\D/g,'');
   if(dj.id){
     const r = findRow_(sh, dj.id); if(!r) throw new Error('DJ não encontrado');
