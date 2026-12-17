@@ -562,7 +562,7 @@ function yn(v){ return v==="sim"?"Sim":v==="nao"?"Não":v==="sem"?"Sem cerimôni
 async function renderDJ(code){
   document.title = "Briefing para o DJ | Tape Som";
   let d;
-  try{ d = Object.assign(blank(), await decode(code)); d.top10 = d.top10||[]; }
+  try{ d = Object.assign(blank(), await decode(code)); d.top10 = (d.top10||[]).filter(x=>x && (x.n||x.l)); d.momentos = (d.momentos||[]).filter(m=>m && (m.nome||m.musica||m.link)); }
   catch(e){ $("#app").innerHTML = `<div class="card"><h2>Link inválido</h2><p class="sub">Este link de briefing está incompleto ou foi cortado. Peça ao cliente para reenviar.</p></div>`; return; }
   const ck = "tapesom-dj-"+code.slice(-24);
   let done = {}; try{ done = JSON.parse(localStorage.getItem(ck))||{}; }catch(e){}
