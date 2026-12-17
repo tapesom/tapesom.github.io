@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>Briefing do Evento | Tape Som</title>
+<meta name="description" content="Preencha o briefing do seu evento para o DJ da Tape Som: momentos especiais, músicas, festa e telão.">
+<link rel="icon" href="__ICON__">
+<link rel="apple-touch-icon" href="__ICON__">
+<style>
+:root{
+  --bg:#0b0b12; --card:#15151f; --card2:#1c1c29; --line:#2a2a3a;
+  --txt:#f1f1f6; --mut:#9a9ab0; --pink:#e0359b; --blue:#2f8fe8; --violet:#7b4ce0;
+  --grad:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));
+  --ok:#2fbf71; --warn:#f2b136; --err:#ff5c7a; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+a{color:#7fc0ff}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,18,.92);backdrop-filter:blur(8px);z-index:10}
+header.top img{width:40px;height:40px;border-radius:50%}
+header.top .t{font-weight:700;letter-spacing:.3px}
+header.top .s{font-size:12px;color:var(--mut)}
+header.top .sp{flex:1}
+.hero{text-align:center;padding:28px 8px 8px}
+.hero img{width:180px;height:180px;border-radius:50%;box-shadow:0 0 40px rgba(224,53,155,.35),0 0 60px rgba(47,143,232,.25)}
+.hero h1{font-size:26px;margin:18px 0 6px}
+.hero p{color:var(--mut);margin:0 auto;max-width:520px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+.card h2{font-size:19px;margin:0 0 4px}
+.card h3{font-size:16px;margin:16px 0 6px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.btn{appearance:none;border:0;border-radius:12px;padding:14px 18px;font-weight:700;font-size:16px;cursor:pointer;color:#fff;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.wa{background:#1fa855}
+.btn.block{width:100%}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 200px}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+label.f .req{color:var(--pink)}
+input[type=text],input[type=tel],input[type=url],input[type=number],input[type=date],input[type=time],textarea,select{
+  width:100%;background:#0f0f18;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--violet);border-color:transparent}
+.invalid{border-color:var(--err)!important}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.hint.warn{color:var(--warn)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:inline-block;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#0f0f18;font-size:15px;cursor:pointer;user-select:none}
+.opt input:checked+span{background:var(--grad);border-color:transparent;font-weight:700}
+.opt input:focus-visible+span{outline:2px solid #fff}
+.notice{border-left:4px solid var(--pink);background:#1a1220;padding:12px 14px;border-radius:10px;font-size:14px;margin:12px 0}
+.notice.blue{border-color:var(--blue);background:#101a26}
+.notice.warn{border-color:var(--warn);background:#221c10}
+.moment{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.moment .mh{display:flex;gap:8px;align-items:center}
+.moment .num{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.moment .mh input{font-weight:700;flex:1;min-width:0}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer;flex:none}
+.icon-btn:hover{color:#fff}
+.moment .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media (max-width:520px){.moment .g2{grid-template-columns:1fr}}
+.steps{display:flex;gap:4px;margin:12px 0 4px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--grad)}
+.steplbl{font-size:13px;color:var(--mut)}
+.nav{display:flex;gap:10px;position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.nav .btn{flex:1}
+.saved{font-size:12px;color:var(--mut);text-align:right}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
+footer .soc{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+footer .soc a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-size:14px}
+footer .soc svg{width:18px;height:18px}
+.hidden{display:none!important}
+/* DJ view */
+.dj-head{display:flex;gap:14px;align-items:center}
+.dj-head img{width:64px;height:64px;border-radius:50%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;font-weight:600;word-break:break-word}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.tl li:last-child{border-bottom:0}
+.tl .ck{width:26px;height:26px;flex:none;margin-top:2px;accent-color:var(--pink)}
+.tl .m{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.tl .song{font-weight:700;font-size:16px}
+.tl .ob{font-size:13px;color:var(--mut)}
+.tl li.done .song{text-decoration:line-through;opacity:.55}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--grad);font-weight:700;font-size:13px;margin:3px}
+.chip.gray{background:var(--card2);border:1px solid var(--line)}
+.lnk{display:inline-block;margin-top:4px;font-size:14px;padding:4px 10px;border-radius:8px;background:#0f0f18;border:1px solid var(--line);text-decoration:none}
+.lnk.yt{color:#ff6b6b}.lnk.sp{color:#36d36e}
+.pre{white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222233;border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:90vw}
+@media print{
+  body{background:#fff;color:#000}
+  header.top,.nav,footer,.noprint,.btn{display:none!important}
+  .card{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  .chip{background:#eee!important;color:#000;border:1px solid #999}
+  .kv dt,.tl .m,.tl .ob,.sub{color:#444}
+  a,.lnk{color:#000!important;background:#fff!important}
+  .tl .ck{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img id="hdrLogo" alt="Tape Som">
+  <div><div class="t">TAPE SOM</div><div class="s">Sonorização &amp; Iluminação</div></div>
+  <div class="sp"></div>
+  <div class="saved" id="savedLbl"></div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer id="foot">
+  <div>Dúvidas ou ajuda com o preenchimento? Fale com a gente.</div>
+  <div class="soc" id="soc"></div>
+  <div>© Tape Som · Sonorização, Iluminação e Painel de LED</div>
+</footer>
+
+<script>
+const LOGO = "__LOGO__";
+/* =========================================================
+   CONFIGURAÇÃO DA TAPE SOM — edite apenas este bloco
+   ========================================================= */
+const TAPE = {
+  nome: "Tape Som",
+  responsavel: "Willian",
+  // WhatsApp que recebe os briefings: só números, com 55 + DDD. Ex.: "5541999998888"
+  whatsapp: "5541984781023",
+  site: "https://tapesomcwb.com.br/",
+  instagram: "tape_som_curitiba",
+  prazoDias: 5,
+  valorRemix: "R$ 150,00",
+  valorAlteracaoRemix: "R$ 50,00"
+};
+/* ========================================================= */
+
+const GENEROS = ["Forró","Axé","Reggae","Vanerão","Funk comercial","Samba","Sertanejo","Pop","Pagode","Anos 60, 70, 80, 90","Eletrônico","Rock and roll"];
+
+const TIPOS = {
+  casamento:{label:"Casamento", nomeLbl:"Nome dos noivos", nomePh:"Ex.: Ana & Pedro", momentos:[
+    "Entrada dos padrinhos","Entrada dos pais","Entrada do noivo","Entrada do pajem / daminhas","Entrada das alianças","Entrada da noiva","Saída da cerimônia","Reentrada no salão","Buquê","Valsa","Abertura do baile"]},
+  debutante:{label:"15 anos / Debutante", nomeLbl:"Nome da debutante", nomePh:"Ex.: Maria Clara", momentos:[
+    "Entrada da debutante","Entrada dos pais / família","Valsa com o pai","Valsa com o príncipe / padrinhos","Troca do sapato","Homenagem / vídeo","Velas / parabéns","Abertura do baile"]},
+  formatura:{label:"Formatura", nomeLbl:"Turma / curso", nomePh:"Ex.: Medicina UFPR 2026", momentos:[
+    "Entrada dos formandos","Entrada da comissão / paraninfo","Valsa com os pais","Homenagem / vídeo","Abertura do baile"]},
+  corporativo:{label:"Corporativo / Palestra / Reunião", nomeLbl:"Empresa / nome do evento", nomePh:"Ex.: Convenção de Vendas 2026", momentos:[
+    "Recepção dos convidados","Abertura / entrada do apresentador","Entrada do palestrante","Intervalo / coffee break","Premiação","Encerramento"]},
+  aniversario:{label:"Aniversário / Outro", nomeLbl:"Nome do aniversariante / evento", nomePh:"Ex.: 50 anos do João", momentos:[
+    "Entrada do aniversariante","Homenagem / vídeo","Parabéns","Abertura da pista"]}
+};
+
+const STEPS = ["Evento","Momentos especiais","Recepção e jantar","Festa","Telão / LED","Revisão e envio"];
+const KEY = "tapesom-briefing-v1";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl = u => /^https:\/\//i.test(String(u||"").trim());
+
+function blank(){
+  return {v:1, tipo:"", nome:"", contato:"", telefone:"", cerimonialista:"", local:"", data:"", hCer:"", hRec:"", hFim:"",
+    cerLocal:"", balada:"", convidados:"", idade:"", musicos:"",
+    momentos:[], recep:"", recepPlat:"", recepLink:"",
+    generos:[], outrosGeneros:"", top10:Array.from({length:10},()=>({n:"",l:""})), top10Playlist:"",
+    modoPlaylist:"", restricoes:"",
+    painel:"", midiaLink:"", midiaDesc:"", pendrive:false, remix:"", remixObs:"",
+    obs:"", aceite:false, enviadoEm:""};
+}
+let S = load();
+let step = 0;
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.v===1) return Object.assign(blank(), d); }catch(e){}
+  return blank();
+}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); $("#savedLbl").textContent = "Rascunho salvo ✓"; }catch(e){}
+  },300);
+}
+function flush(){ clearTimeout(saveT); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+addEventListener("pagehide",()=>{ if(!location.hash) flush(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden" && !location.hash) flush(); });
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2600);
+}
+
+/* ---------- Social footer ---------- */
+const ICO = {
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.6 4.2 1.6 6L0 24l6.3-1.7a11.9 11.9 0 0 0 5.7 1.4c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 1 1 8.3 4.6zm5.4-7.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.3 3.3 0 0 0-1 2.5 5.8 5.8 0 0 0 1.2 3.1 13.2 13.2 0 0 0 5.1 4.5c1.9.8 2.6.9 3.6.7.6-.1 1.8-.7 2-1.5s.3-1.3.2-1.5-.3-.2-.6-.3z"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  web:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>'
+};
+function renderSoc(){
+  const h=[];
+  if(TAPE.whatsapp) h.push(`<a href="https://wa.me/${esc(TAPE.whatsapp)}" target="_blank" rel="noopener">${ICO.wa} WhatsApp</a>`);
+  if(TAPE.instagram) h.push(`<a href="https://instagram.com/${esc(TAPE.instagram)}" target="_blank" rel="noopener">${ICO.ig} @${esc(TAPE.instagram)}</a>`);
+  if(TAPE.site && okUrl(TAPE.site)) h.push(`<a href="${esc(TAPE.site)}" target="_blank" rel="noopener">${ICO.web} Site</a>`);
+  $("#soc").innerHTML = h.join("");
+}
+
+/* ---------- Home ---------- */
+function renderHome(){
+  const has = S.tipo || S.nome;
+  $("#app").innerHTML = `
+  <section class="hero">
+    <img src="${LOGO}" alt="Logo Tape Som">
+    <h1>Briefing do seu evento</h1>
+    <p>Olá! Sou o ${esc(TAPE.responsavel)}, responsável pela sonorização, iluminação e painel de LED do seu evento.
+    Aqui você conta para o nosso DJ cada detalhe da cerimônia e da festa, do jeito que você sonhou.</p>
+  </section>
+  <div class="card">
+    <h2>Como funciona</h2>
+    <ol class="sub" style="padding-left:18px;margin-top:8px">
+      <li>Preencha seguindo o roteiro do cerimonial do dia. Leva uns 10 minutos.</li>
+      <li>Suas respostas ficam salvas neste aparelho; pode parar e continuar depois.</li>
+      <li>No final, toque em <b>Enviar pelo WhatsApp</b>. A Tape Som recebe e repassa ao DJ do seu evento.</li>
+    </ol>
+    <div class="notice">Todas as músicas devem ter <b>nome e link</b> (YouTube ou Spotify).<br>
+    Prazo: envio em até <b>${TAPE.prazoDias} dias antes do evento</b>.</div>
+    <button class="btn block" id="go">${has ? "Continuar preenchimento" : "Começar o briefing"}</button>
+    ${has ? `<button class="btn sec block" id="reset" style="margin-top:10px">Começar um novo do zero</button>` : ""}
+  </div>`;
+  $("#go").onclick = ()=>{ step = 0; renderStep(); };
+  if(has) $("#reset").onclick = ()=>{ if(confirm("Apagar o rascunho atual e começar de novo?")){ S=blank(); localStorage.removeItem(KEY); renderHome(); } };
+}
+
+/* ---------- Form helpers ---------- */
+function field(id,label,{type="text",req=false,ph="",hint="",val=S[id]}={}){
+  return `<label class="f" for="${id}">${label}${req?' <span class="req">*</span>':''}</label>
+  <input type="${type}" id="${id}" data-k="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${type==="tel"?'inputmode="tel"':''} ${type==="number"?'inputmode="numeric" min="0"':''}>
+  ${hint?`<div class="hint">${hint}</div>`:''}`;
+}
+function radios(id,label,opts,{req=false}={}){
+  return `<label class="f">${label}${req?' <span class="req">*</span>':''}</label><div class="opts" data-group="${id}">` +
+    opts.map(([v,t])=>`<label class="opt"><input type="radio" name="${id}" value="${esc(v)}" ${S[id]===v?"checked":""}><span>${esc(t)}</span></label>`).join("") + `</div>`;
+}
+function bindInputs(root){
+  root.querySelectorAll("[data-k]").forEach(el=>{
+    el.addEventListener("input",()=>{ S[el.dataset.k] = el.type==="checkbox" ? el.checked : el.value; el.classList.remove("invalid"); save(); });
+  });
+  root.querySelectorAll("[data-group] input[type=radio]").forEach(el=>{
+    el.addEventListener("change",()=>{ S[el.name]=el.value; save(); onRadio(el.name); });
+  });
+}
+function onRadio(name){
+  if(name==="tipo"){
+    const t=TIPOS[S.tipo]; $("#nomeLbl").innerHTML = esc(t.nomeLbl)+' <span class="req">*</span>'; $("#nome").placeholder=t.nomePh;
+    // carrega momentos sugeridos se ainda não houver nada preenchido
+    const vazio = S.momentos.every(m=>!m.musica && !m.link);
+    if(vazio) S.momentos = t.momentos.map(n=>({nome:n,musica:"",link:"",obs:""}));
+    save();
+  }
+  if(name==="recep") $("#recepBox").classList.toggle("hidden", S.recep!=="propria");
+  if(name==="painel") $("#painelBox").classList.toggle("hidden", S.painel==="nao");
+  if(name==="remix") $("#remixBox").classList.toggle("hidden", S.remix!=="sim");
+}
+function linkHint(v){
+  v=(v||"").trim(); if(!v) return "";
+  if(!/^https?:\/\//i.test(v)) return "O link deve começar com https://";
+  if(!/(youtube\.com|youtu\.be|spotify\.com|spotify\.link|deezer\.com|music\.apple\.com|soundcloud\.com)/i.test(v)) return "Confira: não parece um link do YouTube ou Spotify.";
+  return "";
+}
+function linkInput(attrs,val){
+  return `<input type="url" inputmode="url" ${attrs} value="${esc(val)}" placeholder="Link do YouTube ou Spotify"><div class="hint warn">${esc(linkHint(val))}</div>`;
+}
+
+/* ---------- Steps ---------- */
+function stepHTML(i){
+  const t = TIPOS[S.tipo];
+  switch(i){
+  case 0: return `
+    <h2>Sobre o evento</h2><p class="sub">Campos com <span style="color:var(--pink)">*</span> são obrigatórios.</p>
+    ${radios("tipo","Tipo de evento",Object.entries(TIPOS).map(([k,v])=>[k,v.label]),{req:true})}
+    <label class="f" for="nome" id="nomeLbl">${esc(t?t.nomeLbl:"Nome dos noivos / debutante / evento")} <span class="req">*</span></label>
+    <input type="text" id="nome" data-k="nome" value="${esc(S.nome)}" placeholder="${esc(t?t.nomePh:"")}">
+    <div class="row"><div>${field("contato","Quem está preenchendo",{req:true,ph:"Seu nome"})}</div>
+      <div>${field("telefone","WhatsApp para contato",{type:"tel",req:true,ph:"(41) 99999-9999"})}</div></div>
+    ${field("cerimonialista","Cerimonialista / assessoria (nome e telefone)",{ph:"Se houver"})}
+    ${field("local","Local do evento",{req:true,ph:"Nome do espaço e cidade"})}
+    <div class="row"><div>${field("data","Data do evento",{type:"date",req:true})}</div>
+      <div>${field("convidados","Número de convidados",{type:"number"})}</div></div>
+    <div class="row"><div>${field("hCer","Início da cerimônia",{type:"time"})}</div>
+      <div>${field("hRec","Início da recepção",{type:"time",req:true})}</div>
+      <div>${field("hFim","Término do evento",{type:"time",req:true})}</div></div>
+    ${radios("cerLocal","A cerimônia será no mesmo local?",[["sim","Sim"],["nao","Não"],["sem","Não terá cerimônia"]],{req:true})}
+    ${radios("balada","Terá balada / pista de dança?",[["sim","Sim"],["nao","Não"]],{req:true})}
+    ${field("idade","Idade média dos convidados",{ph:"Ex.: 25 a 40 anos"})}
+    ${radios("musicos","Terá músicos ao vivo durante o evento?",[["sim","Sim"],["nao","Não"]])}
+    <div class="notice blue">Se houver músicos, eles devem levar o próprio material para a apresentação. Caso precisem de algum equipamento nosso, consulte a taxa adicional.</div>`;
+  case 1: return `
+    <h2>Momentos especiais</h2>
+    <p class="sub">Preencha <b>de acordo com o roteiro do cerimonial</b>. A lista abaixo é só um modelo: renomeie, mude a ordem, apague ou adicione momentos.</p>
+    <div class="notice">Toda música precisa de <b>nome e link</b> do YouTube ou Spotify.</div>
+    <div id="moms"></div>
+    <button class="btn sec block" id="addMom">+ Adicionar momento</button>`;
+  case 2: return `
+    <h2>Músicas da recepção e do jantar</h2>
+    <p class="sub">É a música ambiente enquanto os convidados chegam e jantam.</p>
+    ${radios("recep","Como prefere?",[["propria","Vou mandar minha playlist (1 link)"],["dj","Deixo o DJ escolher a playlist apropriada"]],{req:true})}
+    <div id="recepBox" class="${S.recep==="propria"?"":"hidden"}">
+      ${radios("recepPlat","Plataforma",[["Spotify","Spotify"],["YouTube","YouTube"],["Outra","Outra"]])}
+      <label class="f" for="recepLink">Link da playlist</label>
+      <input type="url" inputmode="url" id="recepLink" data-k="recepLink" value="${esc(S.recepLink)}" placeholder="https://open.spotify.com/playlist/...">
+    </div>`;
+  case 3: return `
+    <h2>Músicas para a festa</h2>
+    ${S.balada==="nao"?'<div class="notice warn">Você marcou que não terá balada. Se for assim, pode pular esta etapa.</div>':''}
+    <label class="f">Gêneros que vocês mais gostam</label>
+    <div class="opts" id="gens">
+      <label class="opt"><input type="checkbox" value="__todos" ${GENEROS.every(g=>S.generos.includes(g))?"checked":""}><span>Todos abaixo</span></label>
+      ${GENEROS.map(g=>`<label class="opt"><input type="checkbox" value="${esc(g)}" ${S.generos.includes(g)?"checked":""}><span>${esc(g)}</span></label>`).join("")}
+    </div>
+    ${field("outrosGeneros","Outros gêneros que não estão na lista",{ph:"Ex.: MPB, flashback, gospel..."})}
+    <h3>Top 10: músicas que não podem faltar na pista</h3>
+    <p class="sub">Nome e link de cada uma. Passou de 10? Crie uma playlist e mande um único link com todas.</p>
+    <div id="top10"></div>
+    <label class="f" for="top10Playlist">Ou: link de uma playlist com todas as músicas da festa</label>
+    <input type="url" inputmode="url" id="top10Playlist" data-k="top10Playlist" value="${esc(S.top10Playlist)}" placeholder="https://...">
+    ${radios("modoPlaylist","Como o DJ deve usar as suas músicas?",[["mistura","Pode misturar com a playlist do DJ"],["so-sequencia","Tocar só a minha, na sequência"],["so-aleatoria","Tocar só a minha, em ordem aleatória"]],{req:true})}
+    <label class="f" for="restricoes">Alguma restrição de gênero ou música para a festa?</label>
+    <textarea id="restricoes" data-k="restricoes" placeholder="Ex.: não tocar funk, não tocar a música X...">${esc(S.restricoes)}</textarea>`;
+  case 4: return `
+    <h2>Telão / painel de LED</h2>
+    ${radios("painel","O evento terá telão ou painel de LED?",[["sim","Sim"],["nao","Não"],["naosei","Não sei"]],{req:true})}
+    <div id="painelBox" class="${S.painel==="nao"?"hidden":""}">
+      <div class="notice blue"><b>Como enviar fotos e vídeos</b><br>
+      • Fotos: pasta compactada (.zip) ou link do Google Drive.<br>
+      • Vídeos: pelo WhatsApp ou por link para download.<br>
+      • Formato: de preferência <b>16:9, na horizontal</b>.</div>
+      <label class="f" for="midiaLink">Link dos arquivos (Google Drive, WeTransfer etc.)</label>
+      <input type="url" inputmode="url" id="midiaLink" data-k="midiaLink" value="${esc(S.midiaLink)}" placeholder="https://drive.google.com/...">
+      <label class="f" for="midiaDesc">O que deve passar e em qual momento?</label>
+      <textarea id="midiaDesc" data-k="midiaDesc" placeholder="Ex.: retrospectiva antes da valsa; fotos em loop durante o jantar...">${esc(S.midiaDesc)}</textarea>
+      <div class="notice warn">Vídeo clipe, homenagem, retrospectiva ou fotos devem ser enviados <b>junto com o briefing</b> para fazermos os testes.
+      Se não forem enviados, devem ser levados em pendrive no dia, por conta e risco do cliente. <b>Não baixamos nenhum material no dia do evento.</b></div>
+      <label class="opt" style="display:block"><input type="checkbox" id="pendrive" data-k="pendrive" ${S.pendrive?"checked":""}><span>Vou levar parte do material em pendrive e estou ciente do risco</span></label>
+    </div>
+    <h3>Remix de valsa / abertura de balada</h3>
+    <div class="notice">Remix tem custo adicional de <b>${esc(TAPE.valorRemix)}</b> de produção (até 10 músicas).
+    Alterações depois do envio: <b>${esc(TAPE.valorAlteracaoRemix)}</b> cada. Entrega em 2 dias úteis.</div>
+    ${radios("remix","Quer um remix?",[["nao","Não"],["sim","Sim, quero orçar"]])}
+    <div id="remixBox" class="${S.remix==="sim"?"":"hidden"}">
+      <label class="f" for="remixObs">Descreva o remix (músicas e momento)</label>
+      <textarea id="remixObs" data-k="remixObs">${esc(S.remixObs)}</textarea>
+    </div>`;
+  case 5: return `
+    <h2>Revisão e envio</h2>
+    <p class="sub">Confira o resumo. Toque em "Editar" em qualquer parte para corrigir.</p>
+    <div id="review"></div>
+    <label class="f" for="obs">Observações finais para o DJ</label>
+    <textarea id="obs" data-k="obs" placeholder="Qualquer detalhe a mais: surpresas, pessoas a homenagear, nomes para anunciar...">${esc(S.obs)}</textarea>
+    <div class="notice warn">O preenchimento deste briefing é <b>obrigatório</b>, com envio em até <b>${TAPE.prazoDias} dias antes do evento</b>.
+    Se não for entregue no prazo, a Tape Som não se responsabiliza por possíveis falhas durante o evento.</div>
+    <label class="opt" style="display:block"><input type="checkbox" id="aceite" data-k="aceite" ${S.aceite?"checked":""}><span>Li e concordo com as informações acima</span></label>
+    <div id="errs"></div>
+    <button class="btn wa block" id="send" style="margin-top:14px">${ICO.wa.replace('<svg','<svg width="20" height="20"')} Enviar pelo WhatsApp</button>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec" id="copy">Copiar link do briefing</button>
+      <button class="btn sec" id="prev">Ver como o DJ vai ver</button>
+    </div>`;
+  }
+}
+
+function renderStep(){
+  const html = `
+    <div class="steps">${STEPS.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>
+    <div class="steplbl">Etapa ${step+1} de ${STEPS.length} · ${STEPS[step]}</div>
+    <div class="card" id="stepCard">${stepHTML(step)}</div>
+    <div class="nav">
+      <button class="btn sec" id="back">${step===0?"Início":"Voltar"}</button>
+      ${step<STEPS.length-1?`<button class="btn" id="next">Próximo</button>`:""}
+    </div>`;
+  $("#app").innerHTML = html;
+  const card = $("#stepCard");
+  bindInputs(card);
+  if(step===1) renderMoments();
+  if(step===3) renderGenres(), renderTop10();
+  if(step===5) renderReview(), bindFinal();
+  $("#back").onclick = ()=>{ if(step===0) renderHome(); else { step--; renderStep(); } scrollTo(0,0); };
+  const nx = $("#next"); if(nx) nx.onclick = ()=>{ if(validate(step)){ step++; renderStep(); scrollTo(0,0);} };
+}
+
+function renderMoments(){
+  if(!S.momentos.length && S.tipo) S.momentos = TIPOS[S.tipo].momentos.map(n=>({nome:n,musica:"",link:"",obs:""}));
+  const box = $("#moms");
+  box.innerHTML = S.momentos.map((m,i)=>`
+    <div class="moment" data-i="${i}">
+      <div class="mh"><div class="num">${i+1}</div>
+        <input type="text" data-f="nome" value="${esc(m.nome)}" placeholder="Nome do momento" aria-label="Nome do momento">
+        <button class="icon-btn" data-a="up" title="Subir" aria-label="Subir">↑</button>
+        <button class="icon-btn" data-a="del" title="Remover" aria-label="Remover">✕</button>
+      </div>
+      <div class="g2">
+        <input type="text" data-f="musica" value="${esc(m.musica)}" placeholder="Nome da música e artista" aria-label="Música">
+        <div>${linkInput('data-f="link" aria-label="Link"',m.link)}</div>
+      </div>
+      <input type="text" data-f="obs" value="${esc(m.obs)}" placeholder="Observação (opcional): ex. começar no refrão" style="margin-top:8px">
+    </div>`).join("") || `<p class="sub">Nenhum momento. Adicione abaixo.</p>`;
+  box.querySelectorAll(".moment").forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelectorAll("[data-f]").forEach(inp=>inp.addEventListener("input",()=>{
+      S.momentos[i][inp.dataset.f]=inp.value; save();
+      if(inp.dataset.f==="link") inp.nextElementSibling.textContent = linkHint(inp.value);
+      inp.classList.remove("invalid");
+    }));
+    el.querySelector('[data-a=del]').onclick=()=>{ if(S.momentos[i].musica && !confirm("Remover este momento?")) return; S.momentos.splice(i,1); save(); renderMoments(); };
+    el.querySelector('[data-a=up]').onclick=()=>{ if(i>0){ [S.momentos[i-1],S.momentos[i]]=[S.momentos[i],S.momentos[i-1]]; save(); renderMoments(); } };
+  });
+  $("#addMom").onclick=()=>{ S.momentos.push({nome:"",musica:"",link:"",obs:""}); save(); renderMoments();
+    const all=box.querySelectorAll(".moment"); all[all.length-1].querySelector("input").focus(); };
+}
+function renderGenres(){
+  const boxes=[...document.querySelectorAll("#gens input")];
+  boxes.forEach(b=>b.addEventListener("change",()=>{
+    if(b.value==="__todos"){ S.generos = b.checked?[...GENEROS]:[]; boxes.forEach(x=>{ if(x.value!=="__todos") x.checked=b.checked; }); }
+    else { S.generos = boxes.filter(x=>x.checked && x.value!=="__todos").map(x=>x.value); boxes[0].checked = GENEROS.every(g=>S.generos.includes(g)); }
+    save();
+  }));
+}
+function renderTop10(){
+  const box=$("#top10");
+  box.innerHTML = S.top10.map((t,i)=>`
+    <div class="moment" data-i="${i}"><div class="mh"><div class="num">${i+1}</div>
+      <input type="text" data-f="n" value="${esc(t.n)}" placeholder="Música e artista" aria-label="Música ${i+1}"></div>
+      <div style="margin-top:8px">${linkInput('data-f="l" aria-label="Link '+(i+1)+'"',t.l)}</div></div>`).join("");
+  box.querySelectorAll(".moment").forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelectorAll("[data-f]").forEach(inp=>inp.addEventListener("input",()=>{
+      S.top10[i][inp.dataset.f]=inp.value; save();
+      if(inp.dataset.f==="l") inp.nextElementSibling.textContent = linkHint(inp.value);
+      inp.classList.remove("invalid");
+    }));
+  });
+}
+
+/* ---------- Validation ---------- */
+function validate(i, quiet){
+  const errs=[]; const mark = id=>{ const el=document.getElementById(id); if(el) el.classList.add("invalid"); };
+  if(i===0){
+    if(!S.tipo) errs.push("Escolha o tipo de evento.");
+    [["nome","o nome dos noivos / debutante / evento"],["contato","quem está preenchendo"],["telefone","o WhatsApp para contato"],["local","o local do evento"],["data","a data do evento"],["hRec","o início da recepção"],["hFim","o término do evento"]]
+      .forEach(([k,t])=>{ if(!String(S[k]).trim()){ errs.push("Preencha "+t+"."); mark(k);} });
+    if(!S.cerLocal) errs.push("Diga se a cerimônia será no local.");
+    if(!S.balada) errs.push("Diga se terá balada.");
+  }
+  if(i===1){
+    S.momentos.forEach((m,j)=>{
+      const nm = m.nome||("Momento "+(j+1));
+      if(m.musica && !m.link) errs.push(`"${nm}": falta o link da música.`);
+      if(m.link && !m.musica) errs.push(`"${nm}": falta o nome da música.`);
+    });
+  }
+  if(i===2){
+    if(!S.recep) errs.push("Escolha como será a música da recepção e do jantar.");
+    if(S.recep==="propria" && !okUrl(S.recepLink)) { errs.push("Coloque o link da sua playlist da recepção (começando com https://)."); mark("recepLink"); }
+  }
+  if(i===3 && S.balada!=="nao"){
+    if(!S.modoPlaylist) errs.push("Diga se o DJ pode misturar as suas músicas com a playlist dele.");
+    S.top10.forEach((t,j)=>{ if(t.n && !t.l) errs.push(`Top 10, nº ${j+1}: falta o link.`); if(t.l && !t.n) errs.push(`Top 10, nº ${j+1}: falta o nome.`); });
+  }
+  if(i===4){ if(!S.painel) errs.push("Diga se o evento terá telão / painel de LED."); }
+  if(i===5){ if(!S.aceite) errs.push("Marque que leu e concorda com as informações."); }
+  if(errs.length && !quiet){ alertErrs(errs); }
+  return errs.length===0 ? true : (quiet?errs:false);
+}
+function alertErrs(errs){
+  let box = document.getElementById("valbox");
+  if(!box){ box=document.createElement("div"); box.id="valbox"; box.className="notice warn"; $("#stepCard").prepend(box); }
+  box.innerHTML = "<b>Falta pouco:</b><br>"+errs.map(esc).join("<br>");
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ---------- Review ---------- */
+function renderReview(){
+  const sections = [
+    [0,"Evento", `${esc(TIPOS[S.tipo]?.label||"")} · <b>${esc(S.nome)}</b><br>${esc(fmtDate(S.data))} · ${esc(S.local)}`],
+    [1,"Momentos especiais", `${S.momentos.filter(m=>m.musica).length} de ${S.momentos.length} com música definida`],
+    [2,"Recepção e jantar", S.recep==="dj"?"DJ escolhe a playlist":(S.recep==="propria"?"Playlist própria ("+esc(S.recepPlat||"link")+")":"—")],
+    [3,"Festa", `${S.generos.length} gênero(s) · Top: ${S.top10.filter(t=>t.n).length} música(s)${S.top10Playlist?" + playlist":""}`],
+    [4,"Telão / LED", S.painel==="sim"?("Sim"+(S.midiaLink?" · arquivos enviados por link":" · sem link de arquivos ainda")):S.painel==="nao"?"Não":"Não sei"]
+  ];
+  const missing=[]; for(let i=0;i<5;i++){ const r=validate(i,true); if(r!==true) missing.push(...r); }
+  $("#review").innerHTML = sections.map(([i,t,d])=>`
+    <div class="moment"><div class="mh"><div style="flex:1"><div class="steplbl">${t}</div><div>${d}</div></div>
+    <button class="btn sec sm" data-go="${i}">Editar</button></div></div>`).join("")
+    + (missing.length?`<div class="notice warn"><b>Ainda falta:</b><br>${missing.map(esc).join("<br>")}</div>`:"");
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{ step=+b.dataset.go; renderStep(); scrollTo(0,0); });
+}
+function fmtDate(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${dd}/${m}/${y}`; }
+
+/* ---------- Encode / share ---------- */
+function compact(){
+  const o = JSON.parse(JSON.stringify(S));
+  o.momentos = o.momentos.filter(m=>m.nome||m.musica||m.link||m.obs);
+  o.top10 = o.top10.filter(t=>t.n||t.l);
+  for(const k in o){ if(o[k]===""||o[k]===false||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }
+  o.v=1; return o;
+}
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64u = s => { s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
+async function encode(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){
+    const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return "z"+b64u(await new Response(cs).arrayBuffer());
+  }
+  return "j"+b64u(bytes);
+}
+async function decode(s){
+  const kind=s[0], data=unb64u(s.slice(1)); let bytes=data;
+  if(kind==="z"){
+    const ds = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    bytes = new Uint8Array(await new Response(ds).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function baseUrl(){ return location.href.split("#")[0]; }
+async function briefingLink(){ return baseUrl()+"#b="+await encode(compact()); }
+
+function bindFinal(){
+  $("#send").onclick = async ()=>{
+    const all=[]; for(let i=0;i<6;i++){ const r=validate(i,true); if(r!==true) all.push(...r); }
+    if(all.length){ alertErrs(all); return; }
+    S.enviadoEm = new Date().toISOString(); save();
+    const link = await briefingLink();
+    const msg = `Olá, Tape Som! Segue o briefing do evento:\n\n`+
+      `*${TIPOS[S.tipo].label}: ${S.nome}*\n📅 ${fmtDate(S.data)}  📍 ${S.local}\n👤 ${S.contato} · ${S.telefone}\n\n`+
+      `Briefing completo para o DJ:\n${link}`;
+    const url = (TAPE.whatsapp?`https://wa.me/${TAPE.whatsapp}`:`https://wa.me/`)+`?text=`+encodeURIComponent(msg);
+    toast("Abrindo o WhatsApp... é só tocar em enviar.");
+    setTimeout(()=>{ location.href = url; }, 400);
+  };
+  $("#copy").onclick = async ()=>{
+    const link = await briefingLink();
+    try{ await navigator.clipboard.writeText(link); toast("Link copiado!"); }catch(e){ prompt("Copie o link:",link); }
+  };
+  $("#prev").onclick = async ()=>{ flush(); location.href = await briefingLink(); };
+}
+
+/* ---------- DJ VIEW ---------- */
+const MODO = {"mistura":"Pode misturar com a playlist do DJ","so-sequencia":"Tocar SÓ a playlist do cliente, na sequência","so-aleatoria":"Tocar SÓ a playlist do cliente, em ordem aleatória"};
+function linkTag(u){
+  if(!okUrl(u)) return u?`<div class="ob">Link (inválido): ${esc(u)}</div>`:`<div class="ob" style="color:var(--warn)">Sem link</div>`;
+  const cls = /spotify/i.test(u)?"sp":(/youtu/i.test(u)?"yt":"");
+  const lbl = cls==="sp"?"▶ Spotify":(cls==="yt"?"▶ YouTube":"▶ Abrir link");
+  return `<a class="lnk ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${lbl}</a>`;
+}
+function yn(v){ return v==="sim"?"Sim":v==="nao"?"Não":v==="sem"?"Sem cerimônia":v==="naosei"?"Não sabe":"—"; }
+async function renderDJ(code){
+  document.title = "Briefing para o DJ | Tape Som";
+  let d;
+  try{ d = Object.assign(blank(), await decode(code)); d.top10 = d.top10||[]; }
+  catch(e){ $("#app").innerHTML = `<div class="card"><h2>Link inválido</h2><p class="sub">Este link de briefing está incompleto ou foi cortado. Peça ao cliente para reenviar.</p></div>`; return; }
+  const ck = "tapesom-dj-"+code.slice(-24);
+  let done = {}; try{ done = JSON.parse(localStorage.getItem(ck))||{}; }catch(e){}
+  const t = TIPOS[d.tipo]||{label:d.tipo,nomeLbl:"Nome"};
+  const rows = (arr)=>arr.filter(([,v])=>v).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("#app").innerHTML = `
+  <div class="card">
+    <div class="dj-head"><img src="${LOGO}" alt=""><div>
+      <div class="steplbl">BRIEFING PARA O DJ · ${esc(t.label)}</div>
+      <h2 style="font-size:22px">${esc(d.nome)}</h2>
+      <div class="sub" style="margin:0">${esc(fmtDate(d.data))} · ${esc(d.local)}</div></div></div>
+    <div class="row noprint" style="margin-top:14px">
+      <button class="btn sec sm" onclick="print()">Imprimir / salvar PDF</button>
+      <button class="btn sec sm" id="shareDJ">Compartilhar com outro DJ</button>
+    </div>
+  </div>
+  <div class="card"><h2>Dados do evento</h2>
+    <dl class="kv">${rows([
+      ["Horário cerimônia",d.hCer],["Início recepção",d.hRec],["Término",d.hFim],
+      ["Cerimônia no local",yn(d.cerLocal)],["Balada",yn(d.balada)],["Convidados",d.convidados],["Idade média",d.idade],
+      ["Músicos ao vivo",d.musicos?yn(d.musicos):""],["Contato",[d.contato,d.telefone].filter(Boolean).join(" · ")],["Cerimonialista",d.cerimonialista],
+      ["Enviado em",d.enviadoEm?new Date(d.enviadoEm).toLocaleString("pt-BR"):""]])}</dl>
+  </div>
+  <div class="card"><h2>Roteiro: momentos especiais</h2>
+    <p class="sub noprint">Marque cada momento quando tocar (fica salvo neste aparelho).</p>
+    <ul class="tl" id="tl">${(d.momentos||[]).map((m,i)=>`
+      <li class="${done[i]?"done":""}"><input type="checkbox" class="ck" data-i="${i}" ${done[i]?"checked":""} aria-label="Tocada">
+      <div><div class="m">${i+1}. ${esc(m.nome)}</div><div class="song">${esc(m.musica||"(sem música definida)")}</div>
+      ${m.musica||m.link?linkTag(m.link):""}${m.obs?`<div class="ob">Obs.: ${esc(m.obs)}</div>`:""}</div></li>`).join("")||'<li class="sub">Nenhum momento informado.</li>'}</ul>
+  </div>
+  <div class="card"><h2>Recepção e jantar</h2>
+    ${d.recep==="dj"?'<p><span class="chip">DJ escolhe a playlist</span></p>':d.recep==="propria"?`<p>Playlist do cliente (${esc(d.recepPlat||"link")}):</p>${linkTag(d.recepLink)}`:'<p class="sub">Não informado.</p>'}
+  </div>
+  <div class="card"><h2>Festa</h2>
+    ${d.balada==="nao"?'<div class="notice warn">Cliente informou que <b>não</b> terá balada.</div>':''}
+    <h3>Como usar as músicas</h3><p><b>${esc(MODO[d.modoPlaylist]||"Não informado")}</b></p>
+    <h3>Gêneros preferidos</h3><div>${(d.generos||[]).map(g=>`<span class="chip">${esc(g)}</span>`).join("")||'<span class="sub">Nenhum marcado</span>'}
+      ${d.outrosGeneros?`<span class="chip gray">${esc(d.outrosGeneros)}</span>`:""}</div>
+    <h3>Top 10 que não pode faltar</h3>
+    <ul class="tl">${d.top10.map((x,i)=>`<li><div class="num" style="width:26px;height:26px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none">${i+1}</div><div><div class="song">${esc(x.n)}</div>${linkTag(x.l)}</div></li>`).join("")||'<li class="sub">Nenhuma música listada.</li>'}</ul>
+    ${d.top10Playlist?`<h3>Playlist completa da festa</h3>${linkTag(d.top10Playlist)}`:""}
+    <h3>Restrições</h3>${d.restricoes?`<div class="notice warn pre">${esc(d.restricoes)}</div>`:'<p class="sub">Nenhuma restrição informada.</p>'}
+  </div>
+  <div class="card"><h2>Telão / painel de LED</h2>
+    <dl class="kv">${rows([["Tem telão/LED",yn(d.painel)],["Material em pendrive",d.pendrive?"Sim, cliente leva no dia (risco do cliente)":""]])}</dl>
+    ${d.midiaLink?`<h3>Arquivos</h3>${linkTag(d.midiaLink)}`:""}
+    ${d.midiaDesc?`<h3>O que exibir e quando</h3><p class="pre">${esc(d.midiaDesc)}</p>`:""}
+    ${d.remix==="sim"?`<h3>Remix solicitado (orçar ${esc(TAPE.valorRemix)})</h3><p class="pre">${esc(d.remixObs||"Sem descrição")}</p>`:""}
+  </div>
+  ${d.obs?`<div class="card"><h2>Observações do cliente</h2><p class="pre">${esc(d.obs)}</p></div>`:""}`;
+  document.querySelectorAll("#tl .ck").forEach(c=>c.addEventListener("change",()=>{
+    done[c.dataset.i]=c.checked; c.closest("li").classList.toggle("done",c.checked);
+    try{ localStorage.setItem(ck,JSON.stringify(done)); }catch(e){}
+  }));
+  $("#shareDJ").onclick = async ()=>{
+    const url=location.href;
+    if(navigator.share){ try{ await navigator.share({title:"Briefing "+d.nome,url}); return; }catch(e){} }
+    try{ await navigator.clipboard.writeText(url); toast("Link copiado!"); }catch(e){ prompt("Copie o link:",url); }
+  };
+}
+
+/* ---------- Boot ---------- */
+document.getElementById("hdrLogo").src = LOGO;
+renderSoc();
+const m = location.hash.match(/^#b=([A-Za-z0-9_-]+)/);
+if(m) renderDJ(m[1]); else renderHome();
+window.addEventListener("hashchange",()=>location.reload());
+</script>
+</body>
+</html>
