@@ -37,6 +37,11 @@ header.top .sp{flex:1}
 .btn.sec{background:var(--card2);border:1px solid var(--line)}
 .btn.wa{background:#1fa855}
 .btn.block{width:100%}
+.aud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.aud .fname{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt,#fff)}
+.upbar{height:8px;border-radius:6px;background:#222;overflow:hidden;margin-top:6px;flex-basis:100%}
+.upbar i{display:block;height:100%;width:40%;background:var(--grad,#e0338a);border-radius:6px;animation:upmove 1.2s ease-in-out infinite}
+@keyframes upmove{0%{margin-left:-40%}100%{margin-left:100%}}
 .btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -178,7 +183,7 @@ function blank(){
     generos:[], outrosGeneros:"", top10:Array.from({length:10},()=>({n:"",l:""})), top10Playlist:"",
     modoPlaylist:"", restricoes:"",
     painel:"", midiaLink:"", midiaDesc:"", pendrive:false, remix:"", remixObs:"",
-    obs:"", aceite:false, enviadoEm:""};
+    obs:"", aceite:false, enviadoEm:"", up:""};
 }
 let S = load();
 let step = 0;
@@ -308,7 +313,7 @@ function stepHTML(i){
   case 1: return `
     <h2>Momentos especiais</h2>
     <p class="sub">Preencha <b>de acordo com o roteiro do cerimonial</b>. A lista abaixo é só um modelo: renomeie, mude a ordem, apague ou adicione momentos.</p>
-    <div class="notice">Toda música precisa de <b>nome e link</b> do YouTube ou Spotify.</div>
+    <div class="notice">Toda música precisa de <b>nome e link</b> do YouTube ou Spotify. Se a música não estiver nessas plataformas (versão especial, remix, áudio gravado), toque em <b>🎵 Enviar música do celular</b>.</div>
     <div id="moms"></div>
     <button class="btn sec block" id="addMom">+ Adicionar momento</button>`;
   case 2: return `
@@ -412,6 +417,7 @@ function renderMoments(){
         <input type="text" data-f="musica" value="${esc(m.musica)}" placeholder="Nome da música e artista" aria-label="Música">
         <div>${linkInput('data-f="link" aria-label="Link"',m.link)}</div>
       </div>
+      ${audioRow(m)}
       <input type="text" data-f="obs" value="${esc(m.obs)}" placeholder="Observação (opcional): ex. começar no refrão" style="margin-top:8px">
     </div>`).join("") || `<p class="sub">Nenhum momento. Adicione abaixo.</p>`;
   box.querySelectorAll(".moment").forEach(el=>{
@@ -421,11 +427,48 @@ function renderMoments(){
       if(inp.dataset.f==="link") inp.nextElementSibling.textContent = linkHint(inp.value);
       inp.classList.remove("invalid");
     }));
+    const fi=el.querySelector('input[type=file]'); if(fi) fi.onchange=()=>{ if(fi.files[0]) uploadAudio(S.momentos[i], fi.files[0]); };
+    const ra=el.querySelector('[data-a=rmaudio]'); if(ra) ra.onclick=()=>{ if(confirm("Tirar esta música do briefing?")){ delete S.momentos[i].audio; save(); renderMoments(); } };
     el.querySelector('[data-a=del]').onclick=()=>{ if(S.momentos[i].musica && !confirm("Remover este momento?")) return; S.momentos.splice(i,1); save(); renderMoments(); };
     el.querySelector('[data-a=up]').onclick=()=>{ if(i>0){ [S.momentos[i-1],S.momentos[i]]=[S.momentos[i],S.momentos[i-1]]; save(); renderMoments(); } };
   });
   $("#addMom").onclick=()=>{ S.momentos.push({nome:"",musica:"",link:"",obs:""}); save(); renderMoments();
     const all=box.querySelectorAll(".moment"); all[all.length-1].querySelector("input").focus(); };
+}
+/* ---------- Envio de música do celular ---------- */
+const UPLOADING = new Set();
+const AUDIO_MAX = 20*1024*1024;
+const fmtMB = n => (n/1048576).toLocaleString("pt-BR",{maximumFractionDigits:1})+" MB";
+function audioRow(m){
+  if(UPLOADING.has(m)) return `<div class="aud"><span>⏳ Enviando ${esc(m._upName||"música")} (${fmtMB(m._upSize||0)})... não feche esta tela.</span><div class="upbar"><i></i></div></div>`;
+  if(m.audio) return `<div class="aud"><span>🎵</span><span class="fname">${esc(m.audio.name)}</span><span class="sub" style="margin:0">enviada ✓</span>
+    <button class="btn sec sm" data-a="rmaudio" type="button">Remover</button></div>`;
+  if(!TAPE.endpoint) return "";
+  return `<label class="btn sec sm" style="margin-top:8px;display:inline-block;cursor:pointer">🎵 Enviar música do celular
+    <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" style="display:none"></label>`;
+}
+function readB64(file){
+  return new Promise((ok,err)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=()=>err(r.error); r.readAsDataURL(file); });
+}
+async function uploadAudio(m, file){
+  if(file.size > AUDIO_MAX){ alert(`Este arquivo tem ${fmtMB(file.size)}. O limite é 20 MB. Mande pelo WhatsApp da Tape Som ou use um MP3 menor.`); return; }
+  if(!/^audio\//i.test(file.type) && !/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|amr|3gp|mp4|caf|aif|aiff|webm)$/i.test(file.name)){ alert("Escolha um arquivo de áudio (MP3, M4A, WAV...)."); return; }
+  if(!S.up){ S.up = Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join(""); flush(); }
+  m._upName=file.name; m._upSize=file.size; UPLOADING.add(m); if($("#moms")) renderMoments();
+  try{
+    const b64 = await readB64(file);
+    const r = await fetch(TAPE.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"upload",up:S.up,fileName:file.name,mime:file.type||"",momento:m.nome||"",b64})});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error||"falha no envio");
+    m.audio = j.audio;
+    if(!String(m.musica||"").trim()) m.musica = file.name.replace(/\.[^.]+$/,"");
+    toast("Música enviada ✓");
+  }catch(e){
+    alert("Não deu para enviar a música: "+(e.message||e)+"\n\nConfira a internet e tente de novo. Se não der, mande o arquivo pelo WhatsApp da Tape Som.");
+  }finally{
+    UPLOADING.delete(m); delete m._upName; delete m._upSize; flush(); if($("#moms")) renderMoments();
+  }
 }
 function renderGenres(){
   const boxes=[...document.querySelectorAll("#gens input")];
@@ -464,8 +507,9 @@ function validate(i, quiet){
   if(i===1){
     S.momentos.forEach((m,j)=>{
       const nm = m.nome||("Momento "+(j+1));
-      if(m.musica && !m.link) errs.push(`"${nm}": falta o link da música.`);
-      if(m.link && !m.musica) errs.push(`"${nm}": falta o nome da música.`);
+      if(UPLOADING.has(m)) errs.push(`"${nm}": espere a música terminar de enviar.`);
+      if(m.musica && !m.link && !m.audio) errs.push(`"${nm}": falta o link da música (ou envie o arquivo do celular).`);
+      if((m.link||m.audio) && !m.musica) errs.push(`"${nm}": falta o nome da música.`);
     });
   }
   if(i===2){
@@ -509,7 +553,8 @@ function fmtDate(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${dd
 /* ---------- Encode / share ---------- */
 function compact(){
   const o = JSON.parse(JSON.stringify(S));
-  o.momentos = o.momentos.filter(m=>m.nome||m.musica||m.link||m.obs);
+  o.momentos = o.momentos.filter(m=>m.nome||m.musica||m.link||m.obs||m.audio);
+  o.momentos.forEach(m=>{ delete m._upName; delete m._upSize; if(m.audio) m.audio={id:m.audio.id,name:m.audio.name}; });
   o.top10 = o.top10.filter(t=>t.n||t.l);
   for(const k in o){ if(o[k]===""||o[k]===false||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }
   o.v=1; return o;
@@ -597,11 +642,16 @@ function linkTag(u){
   const lbl = cls==="sp"?"▶ Spotify":(cls==="yt"?"▶ YouTube":"▶ Abrir link");
   return `<a class="lnk ${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${lbl}</a>`;
 }
+function audioTag(a){
+  if(!a||!a.id||!/^[\w-]{10,}$/.test(a.id)) return "";
+  return ` <a class="lnk" style="color:#ffd166" href="https://drive.google.com/file/d/${a.id}/view" target="_blank" rel="noopener noreferrer">🎵 Ouvir arquivo do cliente</a>
+    <a class="lnk" href="https://drive.google.com/uc?export=download&id=${a.id}" target="_blank" rel="noopener noreferrer">⬇ Baixar</a>`;
+}
 function yn(v){ return v==="sim"?"Sim":v==="nao"?"Não":v==="sem"?"Sem cerimônia":v==="naosei"?"Não sabe":"—"; }
 async function renderDJ(code){
   document.title = "Briefing para o DJ | Tape Som";
   let d;
-  try{ d = Object.assign(blank(), await decode(code)); d.top10 = (d.top10||[]).filter(x=>x && (x.n||x.l)); d.momentos = (d.momentos||[]).filter(m=>m && (m.nome||m.musica||m.link)); }
+  try{ d = Object.assign(blank(), await decode(code)); d.top10 = (d.top10||[]).filter(x=>x && (x.n||x.l)); d.momentos = (d.momentos||[]).filter(m=>m && (m.nome||m.musica||m.link||m.audio)); }
   catch(e){ $("#app").innerHTML = `<div class="card"><h2>Link inválido</h2><p class="sub">Este link de briefing está incompleto ou foi cortado. Peça ao cliente para reenviar.</p></div>`; return; }
   const ck = "tapesom-dj-"+code.slice(-24);
   let done = {}; try{ done = JSON.parse(localStorage.getItem(ck))||{}; }catch(e){}
@@ -630,7 +680,7 @@ async function renderDJ(code){
     <ul class="tl" id="tl">${(d.momentos||[]).map((m,i)=>`
       <li class="${done[i]?"done":""}"><input type="checkbox" class="ck" data-i="${i}" ${done[i]?"checked":""} aria-label="Tocada">
       <div><div class="m">${i+1}. ${esc(m.nome)}</div><div class="song">${esc(m.musica||"(sem música definida)")}</div>
-      ${m.musica||m.link?linkTag(m.link):""}${m.obs?`<div class="ob">Obs.: ${esc(m.obs)}</div>`:""}</div></li>`).join("")||'<li class="sub">Nenhum momento informado.</li>'}</ul>
+      ${m.link||(m.musica&&!m.audio)?linkTag(m.link):""}${audioTag(m.audio)}${m.obs?`<div class="ob">Obs.: ${esc(m.obs)}</div>`:""}</div></li>`).join("")||'<li class="sub">Nenhum momento informado.</li>'}</ul>
   </div>
   <div class="card"><h2>Recepção e jantar</h2>
     ${d.recep==="dj"?'<p><span class="chip">DJ escolhe a playlist</span></p>':d.recep==="propria"?`<p>Playlist do cliente (${esc(d.recepPlat||"link")}):</p>${linkTag(d.recepLink)}`:'<p class="sub">Não informado.</p>'}
