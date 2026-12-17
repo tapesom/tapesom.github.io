@@ -77,14 +77,69 @@ function doPost(e){
   let out;
   try{
     const raw = (e && e.postData && e.postData.contents) || '';
-    if(raw.length > 60000) throw new Error('grande demais');
+    if(raw.length > 29000000) throw new Error('arquivo grande demais');
     const body = JSON.parse(raw);
-    if(body.action !== 'submit') throw new Error('ação inválida');
-    out = submit_(body.briefing || {}, body.id, body.token);
+    if(body.action === 'upload') out = upload_(body);
+    else if(body.action === 'submit'){
+      if(raw.length > 60000) throw new Error('grande demais');
+      out = submit_(body.briefing || {}, body.id, body.token);
+    } else throw new Error('ação inválida');
   }catch(err){
     out = {ok:false, error:String(err && err.message || err)};
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ===================== MÚSICAS DO CLIENTE (Google Drive) ===================== */
+const AUDIO_MAX = 20*1024*1024;          // 20 MB por arquivo
+const AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|amr|3gp|mp4|caf|aif|aiff|webm)$/i;
+const UPLOADS_POR_BRIEFING = 30, UPLOADS_POR_DIA = 300;
+
+function audioRoot_(){
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('AUDIO_FOLDER_ID');
+  if(id){ try{ return DriveApp.getFolderById(id); }catch(e){} }
+  const f = DriveApp.createFolder('Tape Som - Músicas dos clientes');
+  props.setProperty('AUDIO_FOLDER_ID', f.getId());
+  return f;
+}
+function upKey_(up){ const k = String(up||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,24); if(k.length<12) throw new Error('chave inválida'); return k; }
+function audioFolder_(up, create){
+  const it = audioRoot_().searchFolders("title contains '["+up+"]'");
+  if(it.hasNext()) return it.next();
+  return create ? audioRoot_().createFolder('['+up+']') : null;
+}
+function upload_(b){
+  const up = upKey_(b.up);
+  const name = clean_(b.fileName,120).replace(/[\\/:*?"<>|]/g,'_') || 'audio';
+  const mime = clean_(b.mime,60);
+  if(!(/^audio\//i.test(mime) || AUDIO_EXT.test(name))) throw new Error('Envie só arquivos de áudio (MP3, M4A, WAV...).');
+  const bytes = Utilities.base64Decode(String(b.b64||''));
+  if(!bytes.length) throw new Error('arquivo vazio');
+  if(bytes.length > AUDIO_MAX) throw new Error('Arquivo maior que 20 MB.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let folder;
+  try{
+    const props = PropertiesService.getScriptProperties();
+    const dayKey = 'UP_'+Utilities.formatDate(new Date(),'America/Sao_Paulo','yyyyMMdd');
+    const n = +(props.getProperty(dayKey)||0);
+    if(n >= UPLOADS_POR_DIA) throw new Error('Limite diário de envios atingido. Tente amanhã ou mande pelo WhatsApp.');
+    props.setProperty(dayKey, String(n+1));
+    folder = audioFolder_(up, true);
+  } finally { lock.releaseLock(); }
+  let count=0; const fs=folder.getFiles(); while(fs.hasNext()){ fs.next(); count++; }
+  if(count >= UPLOADS_POR_BRIEFING) throw new Error('Limite de músicas para este briefing atingido.');
+  const mom = clean_(b.momento,60).replace(/[\\/:*?"<>|]/g,'_');
+  const file = folder.createFile(Utilities.newBlob(bytes, /^audio\//i.test(mime)?mime:'application/octet-stream', (mom?mom+' - ':'')+name));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return {ok:true, audio:{id:file.getId(), name:name, size:bytes.length, url:'https://drive.google.com/file/d/'+file.getId()+'/view'}};
+}
+function nameAudioFolder_(b, id){
+  try{
+    if(!b.up) return;
+    const up = upKey_(b.up); const f = audioFolder_(up, false); if(!f) return;
+    f.setName([clean_(b.data,10), clean_(b.nome,80), id, '['+up+']'].filter(String).join(' - '));
+  }catch(e){}
 }
 
 function clean_(v,max){ return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,max||300); }
@@ -111,6 +166,7 @@ function submit_(b, id, token){
         if(row[COLS.indexOf('status')]==='aguardando_briefing') row[COLS.indexOf('status')]='novo';
         row[COLS.indexOf('historico')] = appendHist_(row[COLS.indexOf('historico')], 'Cliente atualizou o briefing');
         sh.getRange(r,1,1,COLS.length).setValues([row]);
+        nameAudioFolder_(b, id);
         notify_('✏️ Briefing ATUALIZADO pelo cliente', fields);
         return {ok:true, id:id, token:token, updated:true};
       }
@@ -124,6 +180,7 @@ function submit_(b, id, token){
     row[COLS.indexOf('origem')] = 'cliente'; row[COLS.indexOf('status')] = 'novo';
     row[COLS.indexOf('historico')] = appendHist_('', 'Briefing recebido do cliente');
     sh.getRange(sh.getLastRow()+1, 1, 1, COLS.length).setNumberFormat('@').setValues([row]);
+    nameAudioFolder_(b, newId);
     notify_('🎵 NOVO BRIEFING recebido', fields, newId);
     return {ok:true, id:newId, token:newToken};
   } finally { lock.releaseLock(); }
@@ -283,3 +340,6 @@ function adminTestNotify(){
 }
 
 function include_(f){ return HtmlService.createHtmlOutputFromFile(f).getContent(); }
+
+/** Rode uma vez no editor para autorizar o acesso ao Google Drive e criar a pasta das músicas. */
+function autorizarDrive(){ return audioRoot_().getUrl(); }

@@ -232,7 +232,7 @@ async function encode(obj){
 }
 function compact(b){
   const o=JSON.parse(JSON.stringify(b||{}));
-  o.momentos=(o.momentos||[]).filter(m=>m.nome||m.musica||m.link||m.obs);
+  o.momentos=(o.momentos||[]).filter(m=>m.nome||m.musica||m.link||m.obs||m.audio);
   o.top10=(o.top10||[]).filter(t=>t.n||t.l);
   for(const k in o){ if(o[k]===''||o[k]===false||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }
   o.v=1; return o;
@@ -252,7 +252,7 @@ async function openEv(id){
   const msgDj = `Olá${dj?', '+dj.nome:''}! Você está escalado(a) pela Tape Som para:\n\n*${TIPOS[e.tipo]||''}: ${e.nome}*\n📅 ${fmtD(e.data)}${e.hRec?'  ⏰ '+e.hRec+(e.hFim?' às '+e.hFim:''):''}\n📍 ${e.local}\n\nBriefing completo:\n${link}\n\nPor favor, confirme o recebimento.`;
   const waDj = dj&&dj.telefone ? 'https://wa.me/'+waNum(dj.telefone)+'?text='+encodeURIComponent(msgDj) : '';
   const waCli = e.telefone ? 'https://wa.me/'+waNum(e.telefone) : '';
-  const moms=(b.momentos||[]).filter(m=>m.nome||m.musica);
+  const moms=(b.momentos||[]).filter(m=>m.nome||m.musica||m.audio);
   $('#modalRoot').innerHTML = `<div class="modal" id="mod"><div class="box">
     <div class="row" style="justify-content:space-between"><div><div style="color:var(--mut);font-size:12px">${esc(e.id)} · ${esc(TIPOS[e.tipo]||e.tipo||'')} · origem: ${esc(e.origem)}</div>
       <h2 style="margin:4px 0">${esc(e.nome)}</h2><div style="color:var(--mut)">${fmtD(e.data)} · ${esc(e.hRec||'')}${e.hFim?'–'+esc(e.hFim):''} · ${esc(e.local)}</div></div>
@@ -285,7 +285,7 @@ async function openEv(id){
       <dt>Telão/LED</dt><dd>${b.painel==='sim'?'Sim':b.painel==='nao'?'Não':'Não sabe'}${b.midiaLink?' · arquivos por link':''}${b.pendrive?' · pendrive':''}</dd>
       ${b.remix==='sim'?'<dt>Remix</dt><dd class="warn">Pediu orçamento de remix</dd>':''}
       ${b.restricoes?`<dt>Restrições</dt><dd>${esc(b.restricoes)}</dd>`:''}</dl>
-      <h3>Momentos (${moms.length})</h3><ul class="tl">${moms.map((m,i)=>`<li><div class="m">${i+1}. ${esc(m.nome)}</div>${esc(m.musica||'(sem música)')}${okUrl(m.link)?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">link</a>`:''}</li>`).join('')||'<li>—</li>'}</ul>
+      <h3>Momentos (${moms.length})</h3><ul class="tl">${moms.map((m,i)=>`<li><div class="m">${i+1}. ${esc(m.nome)}</div>${esc(m.musica||'(sem música)')}${okUrl(m.link)?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">link</a>`:''}${m.audio&&/^[\w-]{10,}$/.test(m.audio.id||'')?` · <a href="https://drive.google.com/file/d/${m.audio.id}/view" target="_blank" rel="noopener">🎵 arquivo do cliente</a>`:''}</li>`).join('')||'<li>—</li>'}</ul>
       ${b.obs?`<h3>Observações do cliente</h3><p class="pre">${esc(b.obs)}</p>`:''}`:'<div class="empty">O cliente ainda não preencheu o briefing.</div>'}
     </div>
     <div class="card"><h2>Histórico</h2><ul class="tl">${hist.slice().reverse().map(h=>`<li>${esc(h)}</li>`).join('')||'<li>—</li>'}</ul></div>
