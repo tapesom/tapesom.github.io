@@ -141,7 +141,9 @@ const TAPE = {
   instagram: "tape_som_curitiba",
   prazoDias: 5,
   valorRemix: "R$ 150,00",
-  valorAlteracaoRemix: "R$ 50,00"
+  valorAlteracaoRemix: "R$ 50,00",
+  // Servidor (Google Apps Script) que guarda os briefings e avisa a Tape Som. Vazio = só WhatsApp.
+  endpoint: ""
 };
 /* ========================================================= */
 
@@ -162,6 +164,9 @@ const TIPOS = {
 
 const STEPS = ["Evento","Momentos especiais","Recepção e jantar","Festa","Telão / LED","Revisão e envio"];
 const KEY = "tapesom-briefing-v1";
+const REFKEY = "tapesom-ref-v1";
+function getRef(){ try{ return JSON.parse(localStorage.getItem(REFKEY))||null; }catch(e){ return null; } }
+function setRef(r){ try{ localStorage.setItem(REFKEY, JSON.stringify(r)); }catch(e){} }
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const okUrl = u => /^https:\/\//i.test(String(u||"").trim());
@@ -234,7 +239,7 @@ function renderHome(){
     ${has ? `<button class="btn sec block" id="reset" style="margin-top:10px">Começar um novo do zero</button>` : ""}
   </div>`;
   $("#go").onclick = ()=>{ step = 0; renderStep(); };
-  if(has) $("#reset").onclick = ()=>{ if(confirm("Apagar o rascunho atual e começar de novo?")){ S=blank(); localStorage.removeItem(KEY); renderHome(); } };
+  if(has) $("#reset").onclick = ()=>{ if(confirm("Apagar o rascunho atual e começar de novo?")){ S=blank(); localStorage.removeItem(KEY); localStorage.removeItem(REFKEY); renderHome(); } };
 }
 
 /* ---------- Form helpers ---------- */
@@ -366,7 +371,7 @@ function stepHTML(i){
     Se não for entregue no prazo, a Tape Som não se responsabiliza por possíveis falhas durante o evento.</div>
     <label class="opt" style="display:block"><input type="checkbox" id="aceite" data-k="aceite" ${S.aceite?"checked":""}><span>Li e concordo com as informações acima</span></label>
     <div id="errs"></div>
-    <button class="btn wa block" id="send" style="margin-top:14px">${ICO.wa.replace('<svg','<svg width="20" height="20"')} Enviar pelo WhatsApp</button>
+    <button class="btn ${TAPE.endpoint?"":"wa"} block" id="send" style="margin-top:14px">${TAPE.endpoint?((getRef()||{}).sent?"Enviar briefing atualizado":"Enviar briefing para a Tape Som"):ICO.wa.replace('<svg','<svg width="20" height="20"')+" Enviar pelo WhatsApp"}</button>
     <div class="row" style="margin-top:10px">
       <button class="btn sec" id="copy">Copiar link do briefing</button>
       <button class="btn sec" id="prev">Ver como o DJ vai ver</button>
@@ -530,18 +535,49 @@ async function decode(s){
 function baseUrl(){ return location.href.split("#")[0]; }
 async function briefingLink(){ return baseUrl()+"#b="+await encode(compact()); }
 
+async function sendWhatsApp(){
+  const link = await briefingLink();
+  const msg = `Olá, Tape Som! Segue o briefing do evento:\n\n`+
+    `*${TIPOS[S.tipo].label}: ${S.nome}*\n📅 ${fmtDate(S.data)}  📍 ${S.local}\n👤 ${S.contato} · ${S.telefone}\n\n`+
+    `Briefing completo para o DJ:\n${link}`;
+  const url = (TAPE.whatsapp?`https://wa.me/${TAPE.whatsapp}`:`https://wa.me/`)+`?text=`+encodeURIComponent(msg);
+  toast("Abrindo o WhatsApp... é só tocar em enviar.");
+  setTimeout(()=>{ location.href = url; }, 400);
+}
+function renderSent(j){
+  scrollTo(0,0);
+  $("#app").innerHTML = `<section class="hero"><img src="${LOGO}" alt="Logo Tape Som">
+    <h1>${j.updated?"Briefing atualizado!":"Briefing recebido!"}</h1>
+    <p>Obrigado, ${esc(S.contato||"")}! A Tape Som já foi avisada e vai repassar tudo ao DJ do seu evento.</p></section>
+    <div class="card"><h2>Protocolo ${esc(j.id)}</h2>
+    <p class="sub">Precisa mudar algo? Abra este mesmo link neste aparelho, toque em "Continuar preenchimento", ajuste e envie de novo. A versão anterior é substituída.</p>
+    <div class="notice blue">Fotos e vídeos para o telão: mande pelo WhatsApp ou link do Google Drive, de preferência em 16:9 na horizontal.</div>
+    <button class="btn sec block" id="backHome">Voltar ao início</button></div>`;
+  $("#backHome").onclick=()=>renderHome();
+}
 function bindFinal(){
   $("#send").onclick = async ()=>{
     const all=[]; for(let i=0;i<6;i++){ const r=validate(i,true); if(r!==true) all.push(...r); }
     if(all.length){ alertErrs(all); return; }
-    S.enviadoEm = new Date().toISOString(); save();
-    const link = await briefingLink();
-    const msg = `Olá, Tape Som! Segue o briefing do evento:\n\n`+
-      `*${TIPOS[S.tipo].label}: ${S.nome}*\n📅 ${fmtDate(S.data)}  📍 ${S.local}\n👤 ${S.contato} · ${S.telefone}\n\n`+
-      `Briefing completo para o DJ:\n${link}`;
-    const url = (TAPE.whatsapp?`https://wa.me/${TAPE.whatsapp}`:`https://wa.me/`)+`?text=`+encodeURIComponent(msg);
-    toast("Abrindo o WhatsApp... é só tocar em enviar.");
-    setTimeout(()=>{ location.href = url; }, 400);
+    S.enviadoEm = new Date().toISOString(); flush();
+    if(TAPE.endpoint && /^https:/.test(TAPE.endpoint)){
+      const btn=$("#send"); btn.disabled=true; btn.textContent="Enviando...";
+      try{
+        const ref=getRef()||{};
+        const r = await fetch(TAPE.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({action:"submit",id:ref.id||"",token:ref.token||"",briefing:compact()})});
+        const j = await r.json();
+        if(!j.ok) throw new Error(j.error||"falha");
+        setRef({id:j.id,token:j.token,sent:true}); renderSent(j); return;
+      }catch(e){
+        btn.disabled=false; btn.textContent="Tentar enviar de novo";
+        const box=document.createElement("div"); box.className="notice warn";
+        box.innerHTML='Não conseguimos enviar agora (sem internet?). Tente de novo ou <a href="#" id="waFallback">envie pelo WhatsApp</a>.';
+        btn.after(box); $("#waFallback").onclick=(ev)=>{ev.preventDefault(); sendWhatsApp();};
+        return;
+      }
+    }
+    sendWhatsApp();
   };
   $("#copy").onclick = async ()=>{
     const link = await briefingLink();
@@ -627,6 +663,8 @@ async function renderDJ(code){
 /* ---------- Boot ---------- */
 document.getElementById("hdrLogo").src = LOGO;
 renderSoc();
+const em = location.hash.match(/^#e=([A-Za-z0-9-]+)\.([A-Za-z0-9-]+)$/);
+if(em){ const cur=getRef(); if(!cur || cur.id!==em[1]){ setRef({id:em[1],token:em[2]}); } history.replaceState(null,"",location.pathname); }
 const m = location.hash.match(/^#b=([A-Za-z0-9_-]+)/);
 if(m) renderDJ(m[1]); else renderHome();
 window.addEventListener("hashchange",()=>location.reload());

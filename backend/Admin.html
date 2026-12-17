@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Tape Som</title>
+<style>
+:root{--bg:#0b0b12;--card:#15151f;--card2:#1c1c29;--line:#2a2a3a;--txt:#f1f1f6;--mut:#9a9ab0;--pink:#e0359b;--blue:#2f8fe8;--violet:#7b4ce0;
+--grad:linear-gradient(90deg,var(--pink),var(--violet),var(--blue));--ok:#2fbf71;--warn:#f2b136;--err:#ff5c7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#7fc0ff}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,11,18,.95);z-index:20}
+header img{width:36px;height:36px;border-radius:50%}
+header .t{font-weight:800}
+header .s{font-size:12px;color:var(--mut)}
+header .sp{flex:1}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
+nav button{flex:none}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+.btn{appearance:none;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:var(--grad);text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.wa{background:#1fa855}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.on{outline:2px solid #fff}
+.tab{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:var(--grad);border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{font-size:17px;margin:0 0 8px}
+.card h3{font-size:14px;margin:14px 0 6px;color:var(--mut)}
+.ev{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin:8px 0;cursor:pointer}
+.ev:hover{border-color:var(--violet)}
+.ev .d{text-align:center;line-height:1.1}
+.ev .d b{font-size:20px;display:block}
+.ev .d small{color:var(--mut);font-size:11px;text-transform:uppercase}
+.ev .n{font-weight:700}
+.ev .m{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.st-aguardando_briefing{background:#3a3a4a}
+.st-novo{background:var(--pink)}
+.st-encaminhado{background:var(--violet)}
+.st-confirmado{background:var(--blue)}
+.st-em_andamento{background:#e8732f}
+.st-finalizado{background:var(--ok)}
+.st-cancelado{background:#555;text-decoration:line-through}
+.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.f{flex:1 1 180px}
+input,select,textarea{width:100%;background:#0f0f18;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+textarea{min-height:80px}
+label.l{display:block;font-size:13px;font-weight:600;margin:10px 0 4px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.empty{color:var(--mut);padding:20px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:16px}
+.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;max-width:760px;width:100%;padding:16px;margin:auto 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600;word-break:break-word}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{padding:8px 0;border-bottom:1px solid var(--line)}
+.tl .m{font-size:12px;text-transform:uppercase;color:var(--mut)}
+.pre{white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222233;border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:90}
+.day{margin:14px 0 4px;font-weight:800;color:var(--mut);font-size:13px;text-transform:uppercase}
+.conf{border-color:var(--err)!important}
+.hidden{display:none!important}
+.loading{padding:40px;text-align:center;color:var(--mut)}
+@media(max-width:560px){.ev{grid-template-columns:56px 1fr}.ev .badge{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<header>
+  <img src="https://tapesom.github.io/logo.webp" alt="">
+  <div><div class="t">TAPE SOM · Painel</div><div class="s" id="who"></div></div>
+  <div class="sp"></div>
+  <button class="btn sm" id="newEv">+ Evento</button>
+  <button class="btn sec sm" id="reload" title="Atualizar">⟳</button>
+</header>
+<nav id="tabs"></nav>
+<main class="wrap" id="main"><div class="loading">Carregando…</div></main>
+<div id="modalRoot"></div>
+
+<script>
+{
+const ST = {aguardando_briefing:'Aguardando briefing',novo:'Briefing novo',encaminhado:'Enviado ao DJ',confirmado:'Confirmado',em_andamento:'Em andamento',finalizado:'Finalizado',cancelado:'Cancelado'};
+const TIPOS = {casamento:'Casamento',debutante:'15 anos',formatura:'Formatura',corporativo:'Corporativo',aniversario:'Aniversário / Outro'};
+const MODO = {"mistura":"Pode misturar com a playlist do DJ","so-sequencia":"Só a playlist do cliente, na sequência","so-aleatoria":"Só a playlist do cliente, aleatória"};
+const DOW = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+let DB = {eventos:[], djs:[], config:{}, user:''};
+let tab = 'painel', fStatus = 'ativos', fBusca = '', fDj = '';
+
+const $ = s=>document.querySelector(s);
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okUrl = u=>/^https:\/\//i.test(String(u||'').trim());
+const toast = m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800);};
+const run = (fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>{toast('Erro: '+(e&&e.message||e));rej(e);})[fn](...a));
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(s,n){ const [y,m,d]=s.split('-').map(Number); const t=new Date(y,m-1,d+n); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function dParts(s){ const [y,m,d]=(s||'').split('-').map(Number); if(!y) return {dd:'?',mm:'',dw:''}; const t=new Date(y,m-1,d); return {dd:d,mm:MES[m-1],dw:DOW[t.getDay()]}; }
+function fmtD(s){ const p=(s||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s; }
+const brief = e=>{ try{ return JSON.parse(e.briefing||'{}'); }catch(x){ return {}; } };
+const djOf = id=>DB.djs.find(d=>d.id===id);
+const ativo = e=>!['finalizado','cancelado'].includes(e.status);
+
+/* ---------- load ---------- */
+async function load(){
+  const d = await run('adminBootstrap');
+  DB = d; $('#who').textContent = d.user; render();
+}
+
+/* ---------- tabs ---------- */
+const TABS = [['painel','Painel'],['eventos','Eventos'],['escala','Escala de DJs'],['djs','DJs'],['config','Avisos']];
+function render(){
+  $('#tabs').innerHTML = TABS.map(([k,t])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${t}</button>`).join('');
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
+  ({painel:rPainel,eventos:rEventos,escala:rEscala,djs:rDjs,config:rConfig})[tab]();
+}
+function evRow(e, extra){
+  const p = dParts(e.data); const dj = e.djNome ? esc(e.djNome) : '<span class="warn">sem DJ</span>';
+  return `<div class="ev ${extra||''}" data-ev="${esc(e.id)}"><div class="d"><small>${p.dw}</small><b>${p.dd}</b><small>${p.mm}</small></div>
+  <div><div class="n">${esc(e.nome)}</div><div class="m">${esc(TIPOS[e.tipo]||e.tipo||'')} · ${esc(e.local)}${e.hRec?' · '+esc(e.hRec):''} · DJ: ${dj}</div></div>
+  <span class="badge st-${esc(e.status)}">${esc(ST[e.status]||e.status)}</span></div>`;
+}
+function bindRows(){ document.querySelectorAll('[data-ev]').forEach(el=>el.onclick=()=>openEv(el.dataset.ev)); }
+const byDate = (a,b)=>(a.data||'').localeCompare(b.data||'')||(a.hRec||'').localeCompare(b.hRec||'');
+
+function rPainel(){
+  const t=todayStr(), w=addDays(t,7), E=DB.eventos;
+  const novos=E.filter(e=>e.status==='novo'), hoje=E.filter(e=>e.data===t&&ativo(e)), andamento=E.filter(e=>e.status==='em_andamento');
+  const prox=E.filter(e=>e.data>t&&e.data<=w&&ativo(e)).sort(byDate);
+  const atencao=E.filter(e=>ativo(e)&&(
+    (!e.djId && e.data>=t) || (e.data<t && e.status!=='em_andamento') || e.status==='aguardando_briefing' && e.data<=addDays(t,5)
+  )).sort(byDate);
+  const why=e=>!e.djId&&e.data>=t?'Sem DJ':e.data<t?'Evento passou: atualize o status':'Briefing ainda não chegou';
+  $('#main').innerHTML = `
+  <div class="grid">
+    <div class="kpi" data-go="novo"><b>${novos.length}</b><span>Briefings novos</span></div>
+    <div class="kpi" data-go="hoje"><b>${hoje.length}</b><span>Eventos hoje</span></div>
+    <div class="kpi" data-go="em_andamento"><b>${andamento.length}</b><span>Em andamento</span></div>
+    <div class="kpi" data-go="semana"><b>${prox.length}</b><span>Próximos 7 dias</span></div>
+  </div>
+  <div class="card"><h2>Precisa de atenção</h2>${atencao.map(e=>evRow(e).replace('</div></div>',' · <b class="warn">'+why(e)+'</b></div></div>')).join('')||'<div class="empty">Tudo em dia.</div>'}</div>
+  <div class="card"><h2>Hoje</h2>${hoje.sort(byDate).map(e=>evRow(e)).join('')||'<div class="empty">Nenhum evento hoje.</div>'}</div>
+  <div class="card"><h2>Próximos 7 dias</h2>${prox.map(e=>evRow(e)).join('')||'<div class="empty">Nada nos próximos 7 dias.</div>'}</div>`;
+  bindRows();
+  document.querySelectorAll('[data-go]').forEach(k=>k.onclick=()=>{ const g=k.dataset.go; tab='eventos'; fStatus = g==='hoje'?'hoje':g==='semana'?'semana':g; render(); });
+}
+
+function rEventos(){
+  const t=todayStr();
+  const F = [['ativos','Ativos'],['hoje','Hoje'],['semana','Próx. 7 dias'],...Object.entries(ST),['todos','Todos']];
+  let L = DB.eventos.filter(e=>{
+    if(fStatus==='ativos') return ativo(e);
+    if(fStatus==='hoje') return e.data===t;
+    if(fStatus==='semana') return e.data>=t && e.data<=addDays(t,7);
+    if(fStatus==='todos') return true;
+    return e.status===fStatus;
+  });
+  if(fBusca){ const q=fBusca.toLowerCase(); L=L.filter(e=>[e.nome,e.local,e.contato,e.djNome,e.id].join(' ').toLowerCase().includes(q)); }
+  L.sort(byDate); if(['finalizado','todos'].includes(fStatus)) L.reverse();
+  $('#main').innerHTML = `<input id="busca" placeholder="Buscar por nome, local, cliente, DJ…" value="${esc(fBusca)}">
+  <div class="chips">${F.map(([k,v])=>`<button class="tab ${fStatus===k?'on':''}" data-f="${k}">${v}</button>`).join('')}</div>
+  <div class="m" style="color:var(--mut);font-size:13px">${L.length} evento(s)</div>
+  ${L.map(e=>evRow(e)).join('')||'<div class="empty">Nenhum evento aqui.</div>'}`;
+  bindRows();
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fStatus=b.dataset.f;rEventos();});
+  const bi=$('#busca'); bi.oninput=()=>{ fBusca=bi.value; clearTimeout(bi._t); bi._t=setTimeout(()=>{rEventos(); const n=$('#busca'); n.focus(); n.setSelectionRange(n.value.length,n.value.length);},350); };
+}
+
+function rEscala(){
+  const t=todayStr(), end=addDays(t,60);
+  let L = DB.eventos.filter(e=>e.data>=t && e.data<=end && e.status!=='cancelado').sort(byDate);
+  if(fDj) L = L.filter(e=>fDj==='__sem'?!e.djId:e.djId===fDj);
+  const conflitos = new Set(); const seen={};
+  DB.eventos.filter(e=>e.djId&&e.status!=='cancelado').forEach(e=>{ const k=e.djId+'|'+e.data; if(seen[k]){conflitos.add(seen[k]);conflitos.add(e.id);} else seen[k]=e.id; });
+  let html='', last='';
+  L.forEach(e=>{ if(e.data!==last){ const p=dParts(e.data); html+=`<div class="day">${p.dw}, ${fmtD(e.data)}</div>`; last=e.data; } html+=evRow(e, conflitos.has(e.id)?'conf':''); });
+  const cont = DB.djs.map(d=>[d, DB.eventos.filter(e=>e.djId===d.id&&e.data>=t&&e.data<=end&&e.status!=='cancelado').length]);
+  $('#main').innerHTML = `<div class="card"><h2>Escala dos próximos 60 dias</h2>
+    <select id="fdj"><option value="">Todos os DJs</option><option value="__sem" ${fDj==='__sem'?'selected':''}>Eventos sem DJ</option>
+    ${DB.djs.map(d=>`<option value="${esc(d.id)}" ${fDj===d.id?'selected':''}>${esc(d.nome)}</option>`).join('')}</select>
+    <div class="chips">${cont.map(([d,n])=>`<span class="badge" style="background:var(--card2);border:1px solid var(--line)">${esc(d.nome)}: ${n}</span>`).join('')}</div>
+    ${conflitos.size?'<div class="warn">Borda vermelha = DJ com 2 eventos no mesmo dia.</div>':''}</div>
+    ${html||'<div class="empty">Nenhum evento no período.</div>'}`;
+  $('#fdj').onchange=e=>{fDj=e.target.value;rEscala();};
+  bindRows();
+}
+
+function rDjs(){
+  const t=todayStr();
+  $('#main').innerHTML = `<div class="card"><h2>Cadastrar DJ</h2>
+    <div class="row"><div class="f"><label class="l">Nome</label><input id="djn"></div><div class="f"><label class="l">WhatsApp (com DDD)</label><input id="djt" inputmode="tel" placeholder="41999999999"></div></div>
+    <label class="l">Observação</label><input id="djo" placeholder="Ex.: só fins de semana">
+    <div style="margin-top:10px"><button class="btn" id="djsave">Salvar DJ</button></div></div>
+    <div class="card"><h2>DJs (${DB.djs.length})</h2>${DB.djs.map(d=>{
+      const n=DB.eventos.filter(e=>e.djId===d.id&&e.data>=t&&ativo(e)).length;
+      return `<div class="ev" style="grid-template-columns:1fr auto;cursor:default"><div><div class="n">${esc(d.nome)} ${d.ativo?'':'<span class="badge st-cancelado">inativo</span>'}</div>
+      <div class="m">${esc(d.telefone)} · ${n} evento(s) futuro(s)${d.obs?' · '+esc(d.obs):''}</div></div>
+      <div class="row"><button class="btn sec sm" data-edj="${esc(d.id)}">Editar</button><button class="btn sec sm" data-vdj="${esc(d.id)}">Escala</button></div></div>`;}).join('')||'<div class="empty">Nenhum DJ cadastrado ainda.</div>'}</div>`;
+  let editing=null;
+  $('#djsave').onclick=async()=>{
+    const dj={id:editing&&editing.id, nome:$('#djn').value, telefone:$('#djt').value, obs:$('#djo').value, ativo:editing?editing.ativo:true};
+    DB.djs = await run('adminSaveDj', dj); toast('DJ salvo'); rDjs();
+  };
+  document.querySelectorAll('[data-edj]').forEach(b=>b.onclick=()=>{ editing=djOf(b.dataset.edj); $('#djn').value=editing.nome; $('#djt').value=editing.telefone; $('#djo').value=editing.obs; $('#djsave').textContent='Salvar alterações'; scrollTo(0,0); });
+  document.querySelectorAll('[data-vdj]').forEach(b=>b.onclick=()=>{ fDj=b.dataset.vdj; tab='escala'; render(); });
+}
+
+function rConfig(){
+  const c=DB.config;
+  $('#main').innerHTML = `<div class="card"><h2>Avisos de briefing novo</h2>
+    <dl class="kv"><dt>E-mail</dt><dd>${c.email?esc(c.email):'desligado'}</dd>
+    <dt>Telegram</dt><dd>${c.telegram?(c.telegramChat?'ligado':'falta conectar o chat (mande /start ao bot e teste)'):'desligado'}</dd>
+    <dt>WhatsApp (CallMeBot)</dt><dd>${c.callmebot?'ligado':'desligado'}</dd></dl>
+    <p style="color:var(--mut);font-size:13px">Para mudar, edite a aba <b>Config</b> da planilha.</p>
+    <button class="btn" id="test">Testar aviso</button></div>
+    <div class="card"><h2>Acesso ao painel</h2><p style="color:var(--mut)">Só entra quem tem a planilha compartilhada como <b>Editor</b>. Para dar acesso a alguém da equipe, compartilhe a planilha com o Gmail da pessoa.</p></div>`;
+  $('#test').onclick=async()=>{ $('#test').disabled=true; const r=await run('adminTestNotify'); toast(r); $('#test').disabled=false; load(); };
+}
+
+/* ---------- encode DJ link (igual ao app do cliente) ---------- */
+const b64u = buf=>{ let s=''; const a=new Uint8Array(buf); for(let i=0;i<a.length;i+=8192) s+=String.fromCharCode.apply(null,a.subarray(i,i+8192)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+async function encode(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream){ const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); return 'z'+b64u(await new Response(cs).arrayBuffer()); }
+  return 'j'+b64u(bytes);
+}
+function compact(b){
+  const o=JSON.parse(JSON.stringify(b||{}));
+  o.momentos=(o.momentos||[]).filter(m=>m.nome||m.musica||m.link||m.obs);
+  o.top10=(o.top10||[]).filter(t=>t.n||t.l);
+  for(const k in o){ if(o[k]===''||o[k]===false||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }
+  o.v=1; return o;
+}
+async function djLink(e){
+  const b = brief(e); if(!b.nome) { Object.assign(b,{tipo:e.tipo,nome:e.nome,data:e.data,local:e.local,hCer:e.hCer,hRec:e.hRec,hFim:e.hFim,contato:e.contato,telefone:e.telefone}); }
+  return (DB.config.site||'https://tapesom.github.io/')+'#b='+await encode(compact(b));
+}
+const waNum = t=>{ let n=String(t||'').replace(/\D/g,''); if(n.length===10||n.length===11) n='55'+n; return n; };
+
+/* ---------- detalhe do evento ---------- */
+async function openEv(id){
+  const e = DB.eventos.find(x=>x.id===id); if(!e) return;
+  const b = brief(e); const dj=djOf(e.djId);
+  const link = await djLink(e);
+  let hist=[]; try{ hist=JSON.parse(e.historico||'[]'); }catch(x){}
+  const msgDj = `Olá${dj?', '+dj.nome:''}! Você está escalado(a) pela Tape Som para:\n\n*${TIPOS[e.tipo]||''}: ${e.nome}*\n📅 ${fmtD(e.data)}${e.hRec?'  ⏰ '+e.hRec+(e.hFim?' às '+e.hFim:''):''}\n📍 ${e.local}\n\nBriefing completo:\n${link}\n\nPor favor, confirme o recebimento.`;
+  const waDj = dj&&dj.telefone ? 'https://wa.me/'+waNum(dj.telefone)+'?text='+encodeURIComponent(msgDj) : '';
+  const waCli = e.telefone ? 'https://wa.me/'+waNum(e.telefone) : '';
+  const moms=(b.momentos||[]).filter(m=>m.nome||m.musica);
+  $('#modalRoot').innerHTML = `<div class="modal" id="mod"><div class="box">
+    <div class="row" style="justify-content:space-between"><div><div style="color:var(--mut);font-size:12px">${esc(e.id)} · ${esc(TIPOS[e.tipo]||e.tipo||'')} · origem: ${esc(e.origem)}</div>
+      <h2 style="margin:4px 0">${esc(e.nome)}</h2><div style="color:var(--mut)">${fmtD(e.data)} · ${esc(e.hRec||'')}${e.hFim?'–'+esc(e.hFim):''} · ${esc(e.local)}</div></div>
+      <button class="btn sec sm" id="close">Fechar ✕</button></div>
+
+    <label class="l">Status</label>
+    <div class="chips">${Object.entries(ST).map(([k,v])=>`<button class="btn sm ${e.status===k?'on':'sec'} st-${k}" data-st="${k}" style="${e.status===k?'':'background:var(--card2)'}">${v}</button>`).join('')}</div>
+
+    <div class="row"><div class="f"><label class="l">DJ responsável</label><select id="seldj"><option value="">— escolher —</option>
+      ${DB.djs.filter(d=>d.ativo||d.id===e.djId).map(d=>`<option value="${esc(d.id)}" ${d.id===e.djId?'selected':''}>${esc(d.nome)}</option>`).join('')}</select></div></div>
+    ${DB.djs.length?'':'<div class="warn" style="font-size:13px">Cadastre os DJs na aba DJs.</div>'}
+
+    <div class="row" style="margin-top:12px">
+      ${waDj?`<a class="btn wa" id="sendDj" href="${esc(waDj)}" target="_blank" rel="noopener">Enviar briefing ao DJ</a>`:`<button class="btn wa" disabled title="Escolha um DJ com WhatsApp">Enviar briefing ao DJ</button>`}
+      <a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener">Ver como o DJ vê</a>
+      ${waCli?`<a class="btn sec" href="${esc(waCli)}" target="_blank" rel="noopener">WhatsApp do cliente</a>`:''}
+      <button class="btn sec" id="cliLink">Link de preenchimento p/ cliente</button>
+    </div>
+    ${e.enviadoDjEm?`<div style="color:var(--mut);font-size:13px;margin-top:6px">Enviado ao DJ em ${esc(new Date(e.enviadoDjEm).toLocaleString('pt-BR'))}</div>`:''}
+
+    <label class="l">Notas internas (só a Tape Som vê)</label>
+    <textarea id="obsInt">${esc(e.obsInternas)}</textarea>
+    <button class="btn sec sm" id="saveObs" style="margin-top:6px">Salvar notas</button>
+
+    <div class="card"><h2>Resumo do briefing</h2>${b.nome?`
+      <dl class="kv"><dt>Cliente</dt><dd>${esc(b.contato)} · ${esc(b.telefone)}</dd>${b.cerimonialista?`<dt>Cerimonial</dt><dd>${esc(b.cerimonialista)}</dd>`:''}
+      <dt>Convidados</dt><dd>${esc(b.convidados||'—')}</dd><dt>Balada</dt><dd>${b.balada==='sim'?'Sim':b.balada==='nao'?'Não':'—'}</dd>
+      <dt>Recepção</dt><dd>${b.recep==='dj'?'DJ escolhe':b.recep==='propria'?'Playlist do cliente':'—'}</dd>
+      <dt>Festa</dt><dd>${esc(MODO[b.modoPlaylist]||'—')}</dd><dt>Gêneros</dt><dd>${esc((b.generos||[]).join(', ')||'—')}</dd>
+      <dt>Telão/LED</dt><dd>${b.painel==='sim'?'Sim':b.painel==='nao'?'Não':'Não sabe'}${b.midiaLink?' · arquivos por link':''}${b.pendrive?' · pendrive':''}</dd>
+      ${b.remix==='sim'?'<dt>Remix</dt><dd class="warn">Pediu orçamento de remix</dd>':''}
+      ${b.restricoes?`<dt>Restrições</dt><dd>${esc(b.restricoes)}</dd>`:''}</dl>
+      <h3>Momentos (${moms.length})</h3><ul class="tl">${moms.map((m,i)=>`<li><div class="m">${i+1}. ${esc(m.nome)}</div>${esc(m.musica||'(sem música)')}${okUrl(m.link)?` · <a href="${esc(m.link)}" target="_blank" rel="noopener">link</a>`:''}</li>`).join('')||'<li>—</li>'}</ul>
+      ${b.obs?`<h3>Observações do cliente</h3><p class="pre">${esc(b.obs)}</p>`:''}`:'<div class="empty">O cliente ainda não preencheu o briefing.</div>'}
+    </div>
+    <div class="card"><h2>Histórico</h2><ul class="tl">${hist.slice().reverse().map(h=>`<li>${esc(h)}</li>`).join('')||'<li>—</li>'}</ul></div>
+  </div></div>`;
+  const close=()=>{$('#modalRoot').innerHTML='';};
+  $('#close').onclick=close; $('#mod').onclick=ev=>{ if(ev.target.id==='mod') close(); };
+  document.querySelectorAll('[data-st]').forEach(bt=>bt.onclick=()=>save(id,{status:bt.dataset.st}));
+  $('#seldj').onchange=ev=>save(id,{djId:ev.target.value});
+  $('#saveObs').onclick=()=>save(id,{obsInternas:$('#obsInt').value},true);
+  const sd=$('#sendDj'); if(sd) sd.addEventListener('click',()=>{ const p={enviadoDjEm:new Date().toISOString()}; if(['novo','aguardando_briefing'].includes(e.status)) p.status='encaminhado'; save(id,p); });
+  $('#cliLink').onclick=async()=>{ const l=await run('adminClientLink',id); try{ await navigator.clipboard.writeText(l); toast('Link copiado. Mande para o cliente.'); }catch(x){ window.prompt('Copie o link para o cliente:',l); } };
+}
+async function save(id,patch,quiet){
+  const upd = await run('adminUpdateEvento', id, patch);
+  const i = DB.eventos.findIndex(x=>x.id===id); if(i>=0) DB.eventos[i]=upd;
+  if(!quiet) openEv(id); else toast('Salvo');
+  render();
+}
+
+/* ---------- novo evento manual ---------- */
+function newEvento(){
+  $('#modalRoot').innerHTML = `<div class="modal" id="mod"><div class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Novo evento</h2><button class="btn sec sm" id="close">Fechar ✕</button></div>
+  <p style="color:var(--mut);font-size:13px">Para montar a escala antes do briefing chegar. Depois, use "Link de preenchimento p/ cliente" para o briefing cair neste mesmo evento.</p>
+  <label class="l">Tipo</label><select id="n_tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+  <label class="l">Nome (noivos, debutante, empresa…)</label><input id="n_nome">
+  <div class="row"><div class="f"><label class="l">Data</label><input type="date" id="n_data"></div><div class="f"><label class="l">Início</label><input type="time" id="n_hRec"></div><div class="f"><label class="l">Término</label><input type="time" id="n_hFim"></div></div>
+  <label class="l">Local</label><input id="n_local">
+  <div class="row"><div class="f"><label class="l">Contato do cliente</label><input id="n_contato"></div><div class="f"><label class="l">WhatsApp do cliente</label><input id="n_telefone" inputmode="tel"></div></div>
+  <label class="l">DJ</label><select id="n_djId"><option value="">— depois —</option>${DB.djs.filter(d=>d.ativo).map(d=>`<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('')}</select>
+  <label class="l">Notas internas</label><textarea id="n_obsInternas"></textarea>
+  <button class="btn" id="n_save" style="margin-top:12px;width:100%">Criar evento</button></div></div>`;
+  $('#close').onclick=()=>{$('#modalRoot').innerHTML='';};
+  $('#n_save').onclick=async()=>{
+    const f={}; ['tipo','nome','data','hRec','hFim','local','contato','telefone','djId','obsInternas'].forEach(k=>f[k]=$('#n_'+k).value);
+    if(!f.nome||!f.data){ toast('Preencha nome e data'); return; }
+    $('#n_save').disabled=true;
+    try{ const ev = await run('adminCreateEvento', f); DB.eventos.push(ev); render(); openEv(ev.id); }catch(x){ $('#n_save').disabled=false; }
+  };
+}
+
+$('#newEv').onclick=newEvento;
+$('#reload').onclick=()=>{ $('#main').innerHTML='<div class="loading">Atualizando…</div>'; load(); };
+load();
+}
+</script>
+</body>
+</html>
