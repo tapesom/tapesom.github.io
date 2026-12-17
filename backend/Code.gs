@@ -35,7 +35,8 @@ function setup(){
     ['CALLMEBOT_PHONE', '', 'Opcional: número com +55 para CallMeBot'],
     ['CALLMEBOT_KEY', '', 'Opcional: apikey do CallMeBot'],
     ['ADMIN_URL', '', 'Link do painel admin (vai no aviso)'],
-    ['SITE_URL', 'https://tapesom.github.io/', 'Endereço do app do cliente']
+    ['SITE_URL', 'https://tapesom.github.io/', 'Endereço do app do cliente'],
+    ['NOMES_EQUIPE', '', 'Opcional: nome no histórico. Ex.: email@gmail.com=Willian; outro@gmail.com=Ana. Vazio = "Tape Som"']
   ];
   const have = cfg.getDataRange().getValues().map(r=>r[0]);
   defaults.forEach(d=>{ if(have.indexOf(d[0])<0) cfg.appendRow(d); });
@@ -186,6 +187,27 @@ function submit_(b, id, token){
   } finally { lock.releaseLock(); }
 }
 
+const ST_LABEL = {aguardando_briefing:'Aguardando briefing',novo:'Briefing novo',encaminhado:'Enviado ao DJ',confirmado:'Confirmado',em_andamento:'Em andamento',finalizado:'Finalizado',cancelado:'Cancelado'};
+/** Nome que aparece no histórico. Config NOMES_EQUIPE: "email@x.com=Ana; outro@y.com=Bruno". Padrão: "Tape Som". */
+function quem_(){
+  const email = String(Session.getActiveUser().getEmail()||'').toLowerCase().trim();
+  const map = String(cfg_().NOMES_EQUIPE||'');
+  for(const par of map.split(/[;\n]/)){
+    const i = par.indexOf('='); if(i<0) continue;
+    if(par.slice(0,i).trim().toLowerCase()===email) return clean_(par.slice(i+1).trim(),40) || 'Tape Som';
+  }
+  return 'Tape Som';
+}
+/** Rode uma vez no editor: troca o nome/e-mail pessoal por "Tape Som" no histórico já gravado. */
+function limparHistorico(){
+  const sh = ss_().getSheetByName(SHEET_EVENTOS); const n = sh.getLastRow()-1; if(n<1) return 0;
+  const col = COLS.indexOf('historico')+1; const rg = sh.getRange(2,col,n,1); const vals = rg.getValues(); let c=0;
+  vals.forEach(r=>{ let arr=[]; try{ arr=JSON.parse(r[0]||'[]'); }catch(e){ return; }
+    const novo = arr.map(h=>h.replace(/^(\d\d\/\d\d \d\d:\d\d · )[^:·]+@?[^:·]*: /,'$1Tape Som: ')
+      .replace(/status → (\w+)$/,(m,k)=>'status → '+(ST_LABEL[k]||k)));
+    const j = JSON.stringify(novo); if(j!==r[0]){ r[0]=j; c++; } });
+  rg.setValues(vals); return c;
+}
 function appendHist_(h, msg){
   const t = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM HH:mm');
   let arr=[]; try{ arr = JSON.parse(h||'[]'); }catch(e){}
@@ -258,7 +280,7 @@ function adminUpdateEvento(id, patch){
     const sh = ss_().getSheetByName(SHEET_EVENTOS);
     const r = findRow_(sh, id); if(!r) throw new Error('Evento não encontrado');
     const row = sh.getRange(r,1,1,COLS.length).getValues()[0];
-    const who = Session.getActiveUser().getEmail().split('@')[0];
+    const who = quem_();
     const allowed = ['status','djId','obsInternas','nome','data','hCer','hRec','hFim','local','contato','telefone','tipo','convidados','enviadoDjEm'];
     Object.keys(patch||{}).forEach(k=>{
       if(allowed.indexOf(k)<0) return;
@@ -267,7 +289,7 @@ function adminUpdateEvento(id, patch){
       const old = String(row[COLS.indexOf(k)]);
       if(old===v) return;
       row[COLS.indexOf(k)] = v;
-      if(k==='status') row[COLS.indexOf('historico')] = appendHist_(row[COLS.indexOf('historico')], who+': status → '+v);
+      if(k==='status') row[COLS.indexOf('historico')] = appendHist_(row[COLS.indexOf('historico')], who+': status → '+(ST_LABEL[v]||v));
       if(k==='djId'){
         const dj = listDjs_().filter(d=>d.id===v)[0];
         row[COLS.indexOf('djNome')] = dj ? dj.nome : '';
@@ -293,7 +315,7 @@ function adminCreateEvento(f){
   row[COLS.indexOf('id')] = id; row[COLS.indexOf('token')] = Utilities.getUuid();
   row[COLS.indexOf('criadoEm')] = now; row[COLS.indexOf('atualizadoEm')] = now;
   row[COLS.indexOf('origem')] = 'manual'; row[COLS.indexOf('status')] = 'aguardando_briefing';
-  row[COLS.indexOf('historico')] = appendHist_('', Session.getActiveUser().getEmail().split('@')[0]+': evento criado no painel');
+  row[COLS.indexOf('historico')] = appendHist_('', quem_()+': evento criado no painel');
   sh.getRange(sh.getLastRow()+1,1,1,COLS.length).setNumberFormat('@').setValues([row]);
   if(f.djId) return adminUpdateEvento(id, {djId:f.djId});
   return listEventos_().filter(e=>e.id===id)[0];
