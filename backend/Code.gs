@@ -9,7 +9,7 @@
  */
 
 // ID da planilha (está no link dela: /spreadsheets/d/ESTE_ID/edit)
-const SPREADSHEET_ID = '1cGmAVdiCZt1hX36LI22YgKPiM3wqc7dBvccLZge_sRk';
+const SPREADSHEET_ID = '1nV0JtYa-jYHtcmXId1owTe1ql_fRAbPSCb-PgNHjv4s';
 function ss_(){ return SpreadsheetApp.openById(SPREADSHEET_ID); }
 
 const SHEET_EVENTOS = 'Eventos';
